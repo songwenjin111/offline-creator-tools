@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Creator Tools | Single-File HTML Apps You Own Forever</title>
+  <meta name="description" content="Zero-subscription single-file HTML tools that run 100% locally in your browser. Turn notes into social carousels and subtitles into clean Markdown transcripts.">
+  <meta property="og:title" content="Offline Creator Tools">
+  <meta property="og:description" content="100% offline single-file HTML apps for creators. Pay once, run locally forever. Use code LAUNCH50 for 50% off.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/cover-bundle.jpg">
+  <style>
+    :root {
+      --bg: #F7F8FA;
+      --surface: #FFFFFF;
+      --text: #111827;
+      --muted: #4B5563;
+      --border: #E5E7EB;
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --text-heading: clamp(1.75rem, 3vw, 2.25rem);
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --radius: 14px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    body {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 248, 250, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .wordmark {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      white-space: nowrap;
+    }
+
+    .nav-links a {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 180ms var(--ease);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .hero {
+      padding: 72px 0 64px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      margin: 0 auto 20px;
+      max-width: 16ch;
+      font-size: clamp(2.75rem, 6.2vw, 4.75rem);
+      font-weight: 750;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      color: var(--text);
+    }
+
+    .hero-copy {
+      margin: 0 auto 28px;
+      max-width: 52ch;
+      font-size: var(--text-body);
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 26px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: var(--text-body);
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 180ms var(--ease), transform 180ms var(--ease);
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus-visible {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:focus-visible {
+      outline: 3px solid rgba(29, 78, 216, 0.35);
+      outline-offset: 2px;
+    }
+
+    .hero-media {
+      margin: 48px auto 0;
+      max-width: 980px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(17, 24, 39, 0.08);
+    }
+
+    .hero-media img {
+      width: 100%;
+    }
+
+    .tools-section {
+      padding: 24px 0 32px;
+    }
+
+    .tool-row {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 48px;
+      align-items: center;
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .tool-row.reverse {
+      grid-template-columns: 0.92fr 1.08fr;
+    }
+
+    .tool-row.reverse .tool-visual {
+      order: 2;
+    }
+
+    .tool-visual {
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(17, 24, 39, 0.06);
+    }
+
+    .tool-visual img {
+      width: 100%;
+    }
+
+    .tool-content h2 {
+      margin: 0 0 14px;
+      font-size: var(--text-heading);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .tool-content p {
+      margin: 0 0 16px;
+      max-width: 58ch;
+      font-size: var(--text-body);
+      color: var(--muted);
+    }
+
+    .tool-features {
+      margin: 0 0 24px;
+      padding-left: 20px;
+      font-size: var(--text-body);
+      color: var(--text);
+      max-width: 56ch;
+    }
+
+    .tool-features li + li {
+      margin-top: 8px;
+    }
+
+    .price-line {
+      margin: 0 0 20px;
+      font-size: var(--text-body);
+      color: var(--text);
+    }
+
+    .price-now {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .price-old {
+      color: var(--muted);
+      text-decoration: line-through;
+      margin-right: 6px;
+    }
+
+    .price-note {
+      display: block;
+      margin-top: 4px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .bundle-surface {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 64px 0;
+      margin-top: 24px;
+    }
+
+    .bundle-surface .tool-row {
+      border-top: none;
+      padding: 0;
+    }
+
+    .faq-section {
+      padding: 72px 0 80px;
+    }
+
+    .faq-section h2 {
+      margin: 0 0 32px;
+      font-size: var(--text-heading);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .faq-item {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .faq-item h3 {
+      margin: 0 0 10px;
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .faq-item p {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--muted);
+      max-width: 40ch;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      color: var(--muted);
+      font-size: var(--text-sm);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-inner a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 180ms var(--ease);
+    }
+
+    .footer-inner a:hover,
+    .footer-inner a:focus-visible {
+      color: var(--text);
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        padding: 48px 0 40px;
+      }
+
+      .tool-row,
+      .tool-row.reverse {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 40px 0;
+      }
+
+      .tool-row.reverse .tool-visual {
+        order: 0;
+      }
+
+      .faq-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header-inner {
+        padding: 0 16px;
+        gap: 12px;
+      }
+
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav-links {
+        gap: 14px;
+      }
+
+      .wordmark {
+        font-size: 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .btn-primary,
+      .nav-links a,
+      .footer-inner a {
+        transition: none;
+      }
+
+      .btn-primary:hover,
+      .btn-primary:focus-visible {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#">Offline Creator Tools</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#tools">Tools</a>
+        <a href="#bundle">Bundle</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Offline HTML tools you own forever.</h1>
+        <p class="hero-copy">Double-click a single file and work locally in your browser with zero uploads. Use code <strong>LAUNCH50</strong> for 50% off.</p>
+        <a class="btn-primary" href="#bundle">Get the 2-in-1 bundle</a>
+        <div class="hero-media">
+          <img src="assets/cover-bundle.jpg" alt="Offline Creator Toolkit combining Card and Carousel Studio with Subtitle and Transcript Studio" width="1344" height="756">
+        </div>
+      </div>
+    </section>
+
+    <section class="tools-section" id="tools">
+      <div class="container">
+        <article class="tool-row">
+          <div class="tool-visual">
+            <img src="assets/cover-card.jpg" alt="Card and Carousel Studio showing Markdown notes exported as social carousel slides" width="1344" height="756">
+          </div>
+          <div class="tool-content">
+            <h2>Card &amp; Carousel Studio</h2>
+            <p>Turn plain Markdown-lite notes into crisp social carousel decks right inside your browser without uploading drafts to a cloud editor.</p>
+            <ul class="tool-features">
+              <li>8 visual templates with mixed English and CJK line wrapping</li>
+              <li>4 export sizes: 1080x1350, 1080x1080, 1080x1440, and 1920x1080</li>
+              <li>One-click batch ZIP download built with pure JavaScript</li>
+              <li>Includes 10 ready-to-use AI carousel writing prompts</li>
+            </ul>
+            <p class="price-line">
+              <span class="price-old">$3.99</span>
+              <span class="price-now">$2.00</span> with code <strong>LAUNCH50</strong>
+              <span class="price-note">One-time payment. Launch discount applies to the first 20 buyers.</span>
+            </p>
+            <a class="btn-primary" href="https://1236493566956.gumroad.com/l/lnnbkh/LAUNCH50" target="_blank" rel="noopener noreferrer">Get Card &amp; Carousel Studio</a>
+          </div>
+        </article>
+
+        <article class="tool-row reverse">
+          <div class="tool-visual">
+            <img src="assets/cover-subtitle.jpg" alt="Subtitle and Transcript Studio turning SRT and VTT captions into clean Markdown notes" width="1344" height="756">
+          </div>
+          <div class="tool-content">
+            <h2>Subtitle &amp; Transcript Studio</h2>
+            <p>Clean up messy SRT and VTT subtitle files into readable paragraphs and structured Markdown notes ready for Obsidian or Notion.</p>
+            <ul class="tool-features">
+              <li>Removes timestamps, sequence numbers, and duplicate caption lines</li>
+              <li>Merges broken subtitle cues into natural, scannable paragraphs</li>
+              <li>Exports clean TXT or Markdown directly from your computer</li>
+              <li>Runs completely offline with zero external libraries or tracking</li>
+            </ul>
+            <p class="price-line">
+              <span class="price-old">$2.99</span>
+              <span class="price-now">$1.50</span> with code <strong>LAUNCH50</strong>
+              <span class="price-note">One-time payment. Launch discount applies to the first 20 buyers.</span>
+            </p>
+            <a class="btn-primary" href="https://1236493566956.gumroad.com/l/bjgvpp/LAUNCH50" target="_blank" rel="noopener noreferrer">Get Subtitle &amp; Transcript Studio</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="bundle-surface" id="bundle">
+      <div class="container">
+        <article class="tool-row">
+          <div class="tool-visual">
+            <img src="assets/cover-bundle.jpg" alt="Offline Creator Toolkit 2-in-1 bundle cover" width="1344" height="756">
+          </div>
+          <div class="tool-content">
+            <h2>Offline Creator Toolkit</h2>
+            <p>Get both single-file offline HTML apps together in one package so you can turn transcripts into notes and notes into publish-ready carousels.</p>
+            <ul class="tool-features">
+              <li>Full Card &amp; Carousel Studio plus 10 AI carousel prompts</li>
+              <li>Full Subtitle &amp; Transcript Studio for SRT and VTT cleanup</li>
+              <li>Zero recurring fees, zero accounts, and instant local launch</li>
+            </ul>
+            <p class="price-line">
+              <span class="price-old">$5.99</span>
+              <span class="price-now">$3.00</span> with code <strong>LAUNCH50</strong>
+              <span class="price-note">Best value. Save even more when both tools are bundled together.</span>
+            </p>
+            <a class="btn-primary" href="https://1236493566956.gumroad.com/l/zqlrma/LAUNCH50" target="_blank" rel="noopener noreferrer">Get the 2-in-1 bundle</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <h2>Common questions</h2>
+        <div class="faq-grid">
+          <div class="faq-item">
+            <h3>Does anything get uploaded?</h3>
+            <p>No. Every tool is a self-contained HTML file that runs locally in your browser. Your text, subtitles, and exported images never leave your device.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Is this a subscription?</h3>
+            <p>No. You pay once on Gumroad, download the ZIP file, and keep the tool permanently without license keys or recurring bills.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Which systems are supported?</h3>
+            <p>Any modern desktop browser on Windows, macOS, or Linux, including Chrome, Edge, Firefox, and Safari. No installation is required.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Offline Creator Tools</span>
+      <a href="https://1236493566956.gumroad.com" target="_blank" rel="noopener noreferrer">Storefront on Gumroad</a>
+    </div>
+  </footer>
+</body>
+</html>
