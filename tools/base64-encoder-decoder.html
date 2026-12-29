@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local Base64 Encoder, Decoder &amp; Image to Data URI Converter</title>
+  <meta name="description" content="Encode and decode UTF-8 text to Base64 or URL-safe Base64 and convert local images into inline Base64 Data URIs completely offline with zero uploads.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/base64-encoder-decoder.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local Base64 & Image Data URI Tool",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "UTF-8 safe Base64 encoder, decoder, and local image-to-Data-URI converter."
+  }
+  </script>
+  <style>
+    :root { --bg: #F3F8FC; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #D7E4EE; --accent: #0284C7; --accent-hover: #0369A1; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 260px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="jwt-decoder.html">JWT Decoder</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="css-palette-extractor.html">Palette Extractor</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local Base64 Encoder, Decoder &amp; Image Data URI</h1>
+    <p class="lead">Full UTF-8 and emoji-safe Base64 encoding/decoding plus instant local image-to-Data-URI conversion for HTML/CSS embeds. Zero server requests.</p>
+
+    <div class="card">
+      <div class="controls">
+        <button type="button" class="btn primary" data-mode="encode">Text → Base64</button>
+        <button type="button" class="btn" data-mode="decode">Base64 → Text</button>
+        <button type="button" class="btn" data-mode="url">Text → URL-Safe Base64</button>
+        <label class="btn" style="cursor:pointer;">File / Image → Data URI <input type="file" id="fileIn" style="display:none;"></label>
+        <button type="button" id="btnCopy" class="btn">Copy Output</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="inBox" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Input</label>
+          <textarea id="inBox" spellcheck="false">Hello Offline Creator Tools! 🚀 UTF-8 & 中文 supported natively.</textarea>
+        </div>
+        <div>
+          <label for="outBox" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Output</label>
+          <textarea id="outBox" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div id="status" class="status">100% browser-local encoding · Zero data uploads.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Own all privacy-first Edge &amp; Chrome developer extensions in one lifetime bundle</h2>
+        <p>ClipClean, ChatExport, AssetSnap, TabVault, QuickQR &amp; JsonLens — save 50% with one-time lifetime keys.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/cfkfow/LAUNCH50" target="_blank" rel="noopener noreferrer">Get 6-in-1 Pro Bundle ($7.50)</a>
+    </section>
+  </main>
+
+  <script>
+    let mode = 'encode';
+    const inEl = document.getElementById('inBox');
+    const outEl = document.getElementById('outBox');
+    const stEl = document.getElementById('status');
+
+    function toB64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function fromB64(b64) {
+      let s = b64.trim().replace(/^data:[^;]+;base64,/i, '').replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      const bin = atob(s);
+      return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    }
+
+    function run() {
+      try {
+        if (mode === 'encode') outEl.value = toB64(inEl.value);
+        else if (mode === 'url') outEl.value = toB64(inEl.value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        else outEl.value = fromB64(inEl.value);
+        stEl.textContent = `Done (${mode}) · ${outEl.value.length.toLocaleString()} output chars locally.`;
+      } catch (e) {
+        outEl.value = '';
+        stEl.textContent = `Error: ${e.message}`;
+      }
+    }
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('primary', b === btn));
+        run();
+      });
+    });
+    inEl.addEventListener('input', run);
+    document.getElementById('fileIn').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        outEl.value = String(r.result || '');
+        stEl.textContent = `Converted ${f.name} (${f.size.toLocaleString()} bytes) to Data URI locally.`;
+      };
+      r.readAsDataURL(f);
+    });
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outEl.value) return;
+      await navigator.clipboard.writeText(outEl.value);
+      stEl.textContent = 'Copied output to clipboard.';
+    });
+    run();
+  </script>
+</body>
+</html>

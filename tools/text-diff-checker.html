@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local Text &amp; Code Diff Checker (100% Offline, Zero Uploads)</title>
+  <meta name="description" content="Compare two texts, configs, or source code files side-by-side locally in your browser with line-by-line added/removed highlighting and unified diff export.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/text-diff-checker.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local Text & Code Diff Checker",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Compare two text blocks or code snippets line-by-line locally using LCS diff with zero uploads."
+  }
+  </script>
+  <style>
+    :root { --bg: #F3F8FC; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #D7E4EE; --accent: #0284C7; --accent-hover: #0369A1; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: grid; gap: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 200px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .diff-box { border: 1px solid var(--border); border-radius: 10px; overflow: auto; max-height: 360px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+    .d-line { padding: 3px 12px; white-space: pre-wrap; word-break: break-word; }
+    .d-add { background: #ECFDF5; color: #065F46; }
+    .d-del { background: #FEF2F2; color: #991B1B; }
+    .d-eq { background: #FFFFFF; color: #475569; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .status { font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="json-diff-yaml.html">JSON Diff</a>
+        <a href="regex-tester.html">Regex Tester</a>
+        <a href="word-counter.html">Word Counter</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local Text &amp; Code Diff Checker</h1>
+    <p class="lead">Compare confidential configs, `.env` files, contracts, or code snippets offline in your browser. Computes exact line-by-line additions and deletions with zero cloud uploads.</p>
+
+    <div class="card">
+      <div class="controls">
+        <label style="font-size:13.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" id="ignoreWs"> Ignore trailing whitespace</label>
+        <button id="btnCopy" class="btn primary" type="button">Copy Unified Diff</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="txtA" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Original Text (A)</label>
+          <textarea id="txtA" spellcheck="false">server_port=8080
+cache_ttl=60
+log_level=info
+offline_mode=false</textarea>
+        </div>
+        <div>
+          <label for="txtB" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Modified Text (B)</label>
+          <textarea id="txtB" spellcheck="false">server_port=8080
+cache_ttl=300
+log_level=warn
+offline_mode=true
+privacy_first=true</textarea>
+        </div>
+      </div>
+      <div id="diffOut" class="diff-box"></div>
+      <div id="status" class="status">Ready.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Need structural JSON Diff (ignoring key order) right inside Edge &amp; Chrome?</h2>
+        <p>Check out <strong>JsonLens Pro</strong> or try our free <a href="json-diff-yaml.html">Local Structural JSON Diff</a>.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50" target="_blank" rel="noopener noreferrer">Get JsonLens Pro ($2.50)</a>
+    </section>
+  </main>
+
+  <script>
+    const elA = document.getElementById('txtA');
+    const elB = document.getElementById('txtB');
+    const optWs = document.getElementById('ignoreWs');
+    const out = document.getElementById('diffOut');
+    const st = document.getElementById('status');
+    let unified = '';
+
+    function computeLcsDiff(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      const res = [];
+      let i = 0, j = 0;
+      while (i < m && j < n) {
+        if (a[i] === b[j]) { res.push({ k: 'eq', line: a[i] }); i++; j++; }
+        else if (dp[i + 1][j] >= dp[i][j + 1]) { res.push({ k: 'del', line: a[i++] }); }
+        else { res.push({ k: 'add', line: b[j++] }); }
+      }
+      while (i < m) res.push({ k: 'del', line: a[i++] });
+      while (j < n) res.push({ k: 'add', line: b[j++] });
+      return res;
+    }
+
+    function run() {
+      const norm = s => optWs.checked ? s.trimEnd() : s;
+      const a = elA.value.replace(/\r\n?/g, '\n').split('\n').map(norm);
+      const b = elB.value.replace(/\r\n?/g, '\n').split('\n').map(norm);
+      const ops = computeLcsDiff(a, b);
+      out.innerHTML = '';
+      let adds = 0, dels = 0;
+      const lines = [];
+      for (const op of ops) {
+        const div = document.createElement('div');
+        div.className = `d-line d-${op.k}`;
+        const pre = op.k === 'add' ? '+ ' : op.k === 'del' ? '- ' : '  ';
+        if (op.k === 'add') adds++;
+        if (op.k === 'del') dels++;
+        div.textContent = pre + op.line;
+        lines.push(pre + op.line);
+        out.appendChild(div);
+      }
+      unified = lines.join('\n');
+      st.textContent = `Computed locally: +${adds} added, -${dels} removed.`;
+    }
+
+    elA.addEventListener('input', run);
+    elB.addEventListener('input', run);
+    optWs.addEventListener('change', run);
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(unified);
+      st.textContent = 'Copied unified diff to clipboard.';
+    });
+    run();
+  </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local CSV to JSON, Markdown Table &amp; SQL INSERT Converter</title>
+  <meta name="description" content="Convert RFC 4180 CSV files into clean JSON arrays, Markdown pipe tables, or SQL INSERT statements 100% locally in your browser with zero uploads.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/csv-to-json-markdown.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local CSV to JSON, Markdown & SQL Converter",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Convert CSV spreadsheets to JSON, Markdown tables, or SQL INSERT statements offline."
+  }
+  </script>
+  <style>
+    :root { --bg: #F6F8F7; --surface: #FFFFFF; --text: #112230; --muted: #506677; --border: #D4DEE5; --accent: #0F766E; --accent-hover: #0B5D56; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 290px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="markdown-table-to-csv.html">Table to CSV</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="html-to-markdown.html">HTML to Markdown</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local CSV to JSON, Markdown Table &amp; SQL Converter</h1>
+    <p class="lead">Drop or paste any private CSV spreadsheet and convert it into clean JSON, Obsidian Markdown tables, or SQL INSERT statements without uploading a single row.</p>
+
+    <div class="card">
+      <div class="controls">
+        <button type="button" class="btn primary" data-fmt="json">CSV → JSON</button>
+        <button type="button" class="btn" data-fmt="md">CSV → Markdown Table</button>
+        <button type="button" class="btn" data-fmt="sql">CSV → SQL INSERT</button>
+        <label class="btn" style="cursor:pointer;">Load .csv File <input type="file" id="fileIn" accept=".csv,.txt" style="display:none;"></label>
+        <button type="button" id="btnCopy" class="btn">Copy Output</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="inCsv" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Input CSV</label>
+          <textarea id="inCsv" spellcheck="false">product,category,price_usd,offline
+ClipClean,Edge Extension,4.99,true
+ChatExport,Edge Extension,4.99,true
+Card Studio,Offline App,3.99,true</textarea>
+        </div>
+        <div>
+          <label for="outBox" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Converted Output</label>
+          <textarea id="outBox" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div id="status" class="status">100% browser-local RFC 4180 CSV parser · Zero uploads.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Export HTML tables directly from any webpage into Excel CSV</h2>
+        <p>Install <strong>ClipClean</strong> free on Microsoft Edge Add-ons — clip webpages to Markdown and download webpage tables as UTF-8 CSV or ZIP locally.</p>
+      </div>
+      <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk" target="_blank" rel="noopener noreferrer">Install ClipClean Free on Edge</a>
+    </section>
+  </main>
+
+  <script>
+    let fmt = 'json';
+    const inEl = document.getElementById('inCsv');
+    const outEl = document.getElementById('outBox');
+    const stEl = document.getElementById('status');
+
+    function parseCsv(text) {
+      const rows = []; let row = []; let cell = ''; let inQ = false;
+      const s = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (inQ) {
+          if (ch === '"' && s[i + 1] === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+          else if (ch === '\n') { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ''; }
+          else cell += ch;
+        }
+      }
+      row.push(cell.trim());
+      if (row.some(Boolean)) rows.push(row);
+      return rows;
+    }
+
+    function run() {
+      const rows = parseCsv(inEl.value);
+      if (rows.length < 2) { outEl.value = ''; stEl.textContent = 'Need a header row plus at least 1 data row.'; return; }
+      const hdr = rows[0];
+      const data = rows.slice(1);
+      if (fmt === 'json') {
+        const objs = data.map(r => Object.fromEntries(hdr.map((h, i) => [h, r[i] ?? ''])));
+        outEl.value = JSON.stringify(objs, null, 2);
+      } else if (fmt === 'md') {
+        const esc = s => String(s ?? '').replace(/\|/g, '\\|');
+        outEl.value = [`| ${hdr.map(esc).join(' | ')} |`, `| ${hdr.map(() => '---').join(' | ')} |`, ...data.map(r => `| ${hdr.map((_, i) => esc(r[i] ?? '')).join(' | ')} |`)].join('\n');
+      } else {
+        const cols = hdr.map(h => `"${h.replace(/"/g, '""')}"`).join(', ');
+        const q = v => `'${String(v ?? '').replace(/'/g, "''")}'`;
+        outEl.value = data.map(r => `INSERT INTO records (${cols}) VALUES (${hdr.map((_, i) => q(r[i] ?? '')).join(', ')});`).join('\n');
+      }
+      stEl.textContent = `Parsed ${data.length} row(s) × ${hdr.length} column(s) → ${fmt.toUpperCase()} locally.`;
+    }
+
+    document.querySelectorAll('[data-fmt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fmt = btn.dataset.fmt;
+        document.querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('primary', b === btn));
+        run();
+      });
+    });
+    inEl.addEventListener('input', run);
+    document.getElementById('fileIn').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      inEl.value = await f.text(); run();
+    });
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outEl.value) return;
+      await navigator.clipboard.writeText(outEl.value);
+      stEl.textContent = 'Copied output to clipboard.';
+    });
+    run();
+  </script>
+</body>
+</html>

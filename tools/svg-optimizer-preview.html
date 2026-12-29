@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local SVG Viewer, Minifier &amp; PNG / Data URI Converter</title>
+  <meta name="description" content="Preview inline SVG code live, minify SVG size by stripping metadata & whitespace, copy CSS Data URI, or export crisp 2x PNG locally with zero uploads.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/svg-optimizer-preview.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local SVG Minifier & PNG Converter",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Minify SVG code, preview vector graphics, and export high-resolution PNG or CSS Data URI offline."
+  }
+  </script>
+  <style>
+    :root { --bg: #FAF7F5; --surface: #FFFFFF; --text: #1A1615; --muted: #5C534E; --border: #E5DCD6; --accent: #C2410C; --accent-hover: #9A3412; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 280px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .stage { min-height: 280px; border-radius: 10px; border: 1px solid var(--border); display: grid; place-items: center; padding: 20px; background: repeating-conic-gradient(#F3F4F6 0% 25%, #FFFFFF 0% 50%) 50% / 20px 20px; }
+    .stage img { max-width: 100%; max-height: 240px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="css-palette-extractor.html">Palette Extractor</a>
+        <a href="base64-encoder-decoder.html">Base64 Data URI</a>
+        <a href="qr-generator.html">Offline QR</a>
+        <a href="../#assetsnap">AssetSnap Extension</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local SVG Viewer, Minifier &amp; PNG Exporter</h1>
+    <p class="lead">Inspect SVG icons safely in a sandboxed image preview, strip comments and bloat, copy compact CSS Data URIs, or render crisp 512px PNGs offline.</p>
+
+    <div class="card">
+      <div class="controls">
+        <button id="btnMin" class="btn primary" type="button">Minify SVG</button>
+        <button id="btnPng" class="btn" type="button">Download 512px PNG</button>
+        <button id="btnUri" class="btn" type="button">Copy CSS Data URI</button>
+        <button id="btnDlSvg" class="btn" type="button">Download .svg</button>
+      </div>
+      <div class="grid">
+        <textarea id="svgIn" spellcheck="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- Sample geometric emblem -->
+  <rect width="120" height="120" rx="28" fill="#0F766E" />
+  <circle cx="60" cy="60" r="32" fill="none" stroke="#FFFFFF" stroke-width="10" />
+  <circle cx="60" cy="60" r="10" fill="#FDE047" />
+</svg></textarea>
+        <div class="stage"><img id="svgPrev" alt="SVG Preview"></div>
+      </div>
+      <div id="status" class="status">100% browser-local SVG preview &amp; PNG renderer.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Grab every inline SVG, HD image, color &amp; font from any webpage in 1 click</h2>
+        <p>Get <strong>AssetSnap Pro</strong> for Edge &amp; Chrome — batch-download all site SVGs &amp; images as a local ZIP.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/ttytd/LAUNCH50" target="_blank" rel="noopener noreferrer">Get AssetSnap Pro ($2.50)</a>
+    </section>
+  </main>
+
+  <script>
+    const inEl = document.getElementById('svgIn');
+    const prev = document.getElementById('svgPrev');
+    const stEl = document.getElementById('status');
+
+    function minify(s) {
+      return s.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ').trim();
+    }
+
+    function refresh() {
+      const code = inEl.value.trim();
+      const uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(code);
+      prev.src = uri;
+      stEl.textContent = `Current size: ${new Blob([code]).size.toLocaleString()} bytes · Minified estimate: ${new Blob([minify(code)]).size.toLocaleString()} bytes.`;
+    }
+
+    document.getElementById('btnMin').addEventListener('click', () => {
+      const before = new Blob([inEl.value]).size;
+      inEl.value = minify(inEl.value);
+      const after = new Blob([inEl.value]).size;
+      refresh();
+      stEl.textContent = `Minified SVG: ${before} → ${after} bytes (saved ${Math.max(0, before - after)} bytes).`;
+    });
+
+    document.getElementById('btnUri').addEventListener('click', async () => {
+      const uri = `url("data:image/svg+xml,${encodeURIComponent(minify(inEl.value))}")`;
+      await navigator.clipboard.writeText(uri);
+      stEl.textContent = 'Copied compact CSS url(...) Data URI to clipboard.';
+    });
+
+    document.getElementById('btnPng').addEventListener('click', () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        c.getContext('2d').drawImage(img, 0, 0, 512, 512);
+        c.toBlob(b => {
+          const u = URL.createObjectURL(b);
+          const a = document.createElement('a'); a.href = u; a.download = 'icon-512.png'; a.click();
+          setTimeout(() => URL.revokeObjectURL(u), 2000);
+        }, 'image/png');
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(inEl.value.trim());
+    });
+
+    document.getElementById('btnDlSvg').addEventListener('click', () => {
+      const u = URL.createObjectURL(new Blob([inEl.value.trim()], { type: 'image/svg+xml;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = u; a.download = 'optimized.svg'; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+
+    inEl.addEventListener('input', refresh);
+    refresh();
+  </script>
+</body>
+</html>

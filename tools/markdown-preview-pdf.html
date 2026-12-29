@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Offline Markdown Live Preview &amp; Clean PDF / HTML Exporter</title>
+  <meta name="description" content="Write or paste Markdown, preview clean formatted typography live, and export to standalone HTML or print-ready light PDF 100% locally in your browser.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/markdown-preview-pdf.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Offline Markdown to PDF & HTML Previewer",
+    "applicationCategory": "ProductivityApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Live Markdown previewer and clean light-mode Print / Save PDF exporter running completely locally."
+  }
+  </script>
+  <style>
+    :root { --bg: #F6F8F7; --surface: #FFFFFF; --text: #111827; --muted: #4B5563; --border: #D5E2DE; --accent: #0F766E; --accent-hover: #0B5D56; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 360px; padding: 13px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 13px; resize: vertical; }
+    .preview { min-height: 360px; max-height: 520px; overflow: auto; padding: 18px 20px; border-radius: 10px; border: 1px solid var(--border); background: #FFFFFF; }
+    .preview h1, .preview h2, .preview h3 { margin: 0.9em 0 0.4em; line-height: 1.25; }
+    .preview h1:first-child { margin-top: 0; }
+    .preview pre { background: #F3F4F6; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12.5px; }
+    .preview code { background: #F3F4F6; padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+    .preview pre code { background: transparent; padding: 0; }
+    .preview blockquote { border-left: 4px solid var(--accent); margin: 12px 0; padding: 6px 14px; background: #F0FAF8; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="html-to-markdown.html">HTML to Markdown</a>
+        <a href="ai-chat-to-markdown.html">AI Chat Cleaner</a>
+        <a href="word-counter.html">Word Counter</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Offline Markdown Live Preview &amp; Clean PDF Exporter</h1>
+    <p class="lead">Preview Markdown documents side-by-side and print crisp light-mode vector PDFs or standalone HTML files without uploading your drafts.</p>
+
+    <div class="card">
+      <div class="controls">
+        <button id="btnPdf" class="btn primary" type="button">Print / Save Clean PDF</button>
+        <button id="btnHtml" class="btn" type="button">Download Standalone .html</button>
+        <button id="btnCopyHtml" class="btn" type="button">Copy HTML</button>
+      </div>
+      <div class="grid">
+        <textarea id="mdIn" spellcheck="false"># Quarterly Local-First Architecture Note
+
+Keeping everyday notes in **plain Markdown** means zero vendor lock-in and instant offline access.
+
+## Key Advantages
+- Portable across Obsidian, Notion, GitHub, and VS Code
+- Exports cleanly to vector PDF using native `@media print` rules
+- Supports fenced code blocks and quotes
+
+> Simple plain-text workflows outlast every cloud SaaS app.
+
+```js
+const hello = (name) => `Hello, ${name}!`;
+```</textarea>
+        <div id="preview" class="preview"></div>
+      </div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Clip webpages &amp; AI chats directly into clean Markdown &amp; PDF</h2>
+        <p>Install <strong>ChatExport</strong> or <strong>ClipClean</strong> free from the official Microsoft Edge Add-ons store.</p>
+      </div>
+      <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/lnnojkjpbbcmigcoepmfpiikdnoocaee" target="_blank" rel="noopener noreferrer">Install ChatExport Free on Edge</a>
+    </section>
+  </main>
+
+  <script>
+    const inEl = document.getElementById('mdIn');
+    const prev = document.getElementById('preview');
+    const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+    function inlineMd(s) {
+      return esc(s)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    }
+
+    function mdToHtml(md) {
+      const codes = [];
+      let text = md.replace(/\r\n?/g, '\n').replace(/```([a-z0-9_+-]*)\n([\s\S]*?)```/gi, (_, _l, code) => {
+        codes.push(`<pre><code>${esc(code.replace(/\n$/, ''))}</code></pre>`);
+        return `@@CODE_${codes.length - 1}@@`;
+      });
+      const out = text.split(/\n{2,}/).map(raw => {
+        const b = raw.trim();
+        if (!b) return '';
+        if (/^@@CODE_\d+@@$/.test(b)) return b;
+        const hm = b.match(/^(#{1,6})\s+(.+)$/);
+        if (hm) return `<h${hm[1].length}>${inlineMd(hm[2])}</h${hm[1].length}>`;
+        if (b.startsWith('> ')) return `<blockquote>${inlineMd(b.replace(/^>\s?/gm, ''))}</blockquote>`;
+        if (b.split('\n').every(l => /^[-*]\s+/.test(l.trim()))) {
+          return `<ul>${b.split('\n').map(l => `<li>${inlineMd(l.trim().replace(/^[-*]\s+/, ''))}</li>`).join('')}</ul>`;
+        }
+        return `<p>${b.split('\n').map(inlineMd).join('<br>')}</p>`;
+      }).join('\n');
+      return out.replace(/@@CODE_(\d+)@@/g, (_, i) => codes[Number(i)]);
+    }
+
+    function render() { prev.innerHTML = mdToHtml(inEl.value); }
+    function fullDoc(autoPrint) {
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Markdown Export</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:760px;margin:40px auto;padding:0 24px;color:#111827;line-height:1.7;}pre{background:#F3F4F6;padding:14px;border-radius:8px;overflow:auto;}code{background:#F3F4F6;padding:1px 5px;border-radius:4px;}pre code{background:none;padding:0;}blockquote{border-left:4px solid #0F766E;padding:6px 14px;background:#F0FAF8;margin:14px 0;}@media print{pre,blockquote{break-inside:avoid;}}</style></head><body>${prev.innerHTML}${autoPrint ? '<script>window.onload=()=>window.print();<\/script>' : ''}</body></html>`;
+    }
+
+    inEl.addEventListener('input', render);
+    document.getElementById('btnPdf').addEventListener('click', () => {
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(fullDoc(true)); w.document.close(); }
+    });
+    document.getElementById('btnHtml').addEventListener('click', () => {
+      const u = URL.createObjectURL(new Blob([fullDoc(false)], { type: 'text/html;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = u; a.download = 'document.html'; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+    document.getElementById('btnCopyHtml').addEventListener('click', () => navigator.clipboard.writeText(prev.innerHTML));
+    render();
+  </script>
+</body>
+</html>

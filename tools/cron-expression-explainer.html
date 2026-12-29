@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local Cron Expression Explainer &amp; Next Run Schedule Calculator</title>
+  <meta name="description" content="Explain any 5-field Cron expression in plain English and calculate the next 10 scheduled run times in local time and UTC 100% offline in your browser.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/cron-expression-explainer.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local Cron Expression Explainer",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Translate 5-field cron schedules into plain English and preview the next 10 run timestamps locally."
+  }
+  </script>
+  <style>
+    :root { --bg: #F3F8FC; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #D7E4EE; --accent: #0284C7; --accent-hover: #0369A1; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: grid; gap: 16px; }
+    input { width: 100%; padding: 13px 16px; border-radius: 10px; border: 1.5px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 20px; font-weight: 700; letter-spacing: 2px; text-align: center; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .summary { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A; padding: 14px 16px; border-radius: 10px; font-weight: 700; font-size: 16px; }
+    .runs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+    .run-item { padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: #FAFCFE; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="timestamp-converter.html">Epoch Timestamp</a>
+        <a href="jwt-decoder.html">JWT Decoder</a>
+        <a href="regex-tester.html">Regex Tester</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local Cron Expression Explainer &amp; Run Calculator</h1>
+    <p class="lead">Verify Linux crontab, GitHub Actions, and cloud scheduler expressions locally before deploying. Displays plain-English breakdown and the next 10 exact execution times.</p>
+
+    <div class="card">
+      <input id="cronIn" type="text" value="*/15 9-17 * * 1-5" aria-label="5-field Cron Expression">
+      <div class="presets">
+        <button type="button" class="btn" data-c="*/5 * * * *">Every 5 min</button>
+        <button type="button" class="btn" data-c="0 9 * * 1-5">Weekdays 9:00 AM</button>
+        <button type="button" class="btn" data-c="0 0 * * 0">Weekly Sunday Midnight</button>
+        <button type="button" class="btn" data-c="30 2 1 * *">Monthly 1st 02:30</button>
+        <button type="button" class="btn" data-c="*/15 9-17 * * 1-5">Every 15m Work Hours</button>
+      </div>
+      <div id="summary" class="summary"></div>
+      <div id="runs" class="runs"></div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Build faster with 6 privacy-first Edge &amp; Chrome developer extensions</h2>
+        <p>Unlock ClipClean, ChatExport, AssetSnap, TabVault, QuickQR &amp; JsonLens Pro lifetime keys in one bundle.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/cfkfow/LAUNCH50" target="_blank" rel="noopener noreferrer">Get All-in-One Pro Bundle ($7.50)</a>
+    </section>
+  </main>
+
+  <script>
+    const inEl = document.getElementById('cronIn');
+    const sumEl = document.getElementById('summary');
+    const runsEl = document.getElementById('runs');
+
+    function parseField(part, min, max) {
+      const set = new Set();
+      for (const seg of part.split(',')) {
+        const [range, stepStr] = seg.split('/');
+        const step = stepStr ? Number(stepStr) : 1;
+        if (!Number.isInteger(step) || step <= 0) throw new Error(`Invalid step in "${seg}"`);
+        let start = min, end = max;
+        if (range !== '*') {
+          if (range.includes('-')) {
+            [start, end] = range.split('-').map(Number);
+          } else {
+            start = Number(range);
+            end = stepStr ? max : start;
+          }
+        }
+        if (!Number.isInteger(start) || !Number.isInteger(end) || start < min || end > max || start > end) {
+          throw new Error(`Out of range "${seg}" (expected ${min}-${max})`);
+        }
+        for (let v = start; v <= end; v += step) set.add(v);
+      }
+      return set;
+    }
+
+    function run() {
+      const parts = inEl.value.trim().split(/\s+/);
+      if (parts.length !== 5) {
+        sumEl.textContent = 'Enter a standard 5-field cron expression: minute hour day-of-month month day-of-week.';
+        runsEl.innerHTML = '';
+        return;
+      }
+      try {
+        const mins = parseField(parts[0], 0, 59);
+        const hrs = parseField(parts[1], 0, 23);
+        const doms = parseField(parts[2], 1, 31);
+        const mons = parseField(parts[3], 1, 12);
+        const dows = parseField(parts[4], 0, 7);
+        if (dows.has(7)) dows.add(0);
+
+        sumEl.textContent = `Schedule: minute [${parts[0]}] · hour [${parts[1]}] · day [${parts[2]}] · month [${parts[3]}] · weekday [${parts[4]}]`;
+
+        const found = [];
+        const cur = new Date();
+        cur.setSeconds(0, 0);
+        cur.setMinutes(cur.getMinutes() + 1);
+        const maxSteps = 525600; // 1 year search window
+        for (let i = 0; i < maxSteps && found.length < 10; i++) {
+          if (mons.has(cur.getMonth() + 1) && doms.has(cur.getDate()) && dows.has(cur.getDay()) && hrs.has(cur.getHours()) && mins.has(cur.getMinutes())) {
+            found.push(new Date(cur.getTime()));
+          }
+          cur.setMinutes(cur.getMinutes() + 1);
+        }
+        runsEl.innerHTML = found.length
+          ? found.map((d, i) => `<div class="run-item">#${i + 1} · ${d.toLocaleString()} <br><span style="color:#64748B;">UTC: ${d.toISOString().slice(0, 16).replace('T', ' ')}Z</span></div>`).join('')
+          : '<div class="run-item">No matching run times found within the next 365 days.</div>';
+      } catch (e) {
+        sumEl.textContent = `Cron syntax error: ${e.message}`;
+        runsEl.innerHTML = '';
+      }
+    }
+
+    document.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { inEl.value = b.dataset.c; run(); }));
+    inEl.addEventListener('input', run);
+    run();
+  </script>
+</body>
+</html>

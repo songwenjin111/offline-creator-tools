@@ -1,0 +1,45 @@
+# Offline Creator Tools
+
+> Privacy-first, 100% browser-local web utilities, single-file offline HTML apps, and zero-dependency Microsoft Edge / Chrome MV3 extensions. Zero cloud uploads, zero accounts, zero tracking.
+
+Homepage: https://songwenjin111.github.io/offline-creator-tools/
+Sitemap: https://songwenjin111.github.io/offline-creator-tools/sitemap.xml
+
+## Free Client-Side Browser Tools (22 Zero-Upload Utilities)
+- [SRT & VTT Subtitle Cleaner](https://songwenjin111.github.io/offline-creator-tools/tools/srt-to-text.html): Strip timestamps, sequence numbers, and duplicates into clean transcripts & Markdown.
+- [SRT ↔ WebVTT Converter & Shifter](https://songwenjin111.github.io/offline-creator-tools/tools/srt-vtt-converter.html): Convert SRT/VTT subtitles and shift timing forward or backward offline.
+- [HTML & Rich Text to Markdown](https://songwenjin111.github.io/offline-creator-tools/tools/html-to-markdown.html): Paste webpage rich text or HTML and convert to Obsidian-ready Markdown.
+- [AI Chat to Markdown & Print PDF](https://songwenjin111.github.io/offline-creator-tools/tools/ai-chat-to-markdown.html): Clean copied ChatGPT, Gemini, Claude & DeepSeek chats and print light PDF.
+- [Markdown Live Preview & Clean PDF](https://songwenjin111.github.io/offline-creator-tools/tools/markdown-preview-pdf.html): Side-by-side Markdown preview and crisp vector light-mode PDF print.
+- [Offline ISO 18004 QR Generator](https://songwenjin111.github.io/offline-creator-tools/tools/qr-generator.html): Generate 600px PNG & vector SVG QR codes offline with zero external APIs.
+- [Local JSON to CSV & TypeScript](https://songwenjin111.github.io/offline-creator-tools/tools/json-to-csv.html): Format JSON, flatten nested objects into Excel CSV, and infer TypeScript interfaces.
+- [Local Structural JSON Diff & YAML](https://songwenjin111.github.io/offline-creator-tools/tools/json-diff-yaml.html): Compare JSON payloads structurally by JSONPath and export clean YAML.
+- [Markdown & HTML Table to CSV](https://songwenjin111.github.io/offline-creator-tools/tools/markdown-table-to-csv.html): Convert Markdown or HTML tables into Excel UTF-8 BOM CSV locally.
+- [CSV to JSON, Markdown & SQL](https://songwenjin111.github.io/offline-creator-tools/tools/csv-to-json-markdown.html): Convert CSV files into JSON arrays, Markdown pipe tables, or SQL INSERTs.
+- [Image & CSS Color Palette Extractor](https://songwenjin111.github.io/offline-creator-tools/tools/css-palette-extractor.html): Extract HEX swatches from local images or CSS into `:root` variables or Tailwind.
+- [SVG Viewer, Minifier & PNG Exporter](https://songwenjin111.github.io/offline-creator-tools/tools/svg-optimizer-preview.html): Minify inline SVGs, copy CSS Data URIs, and export 512px PNGs offline.
+- [URL, Domain & Email Extractor](https://songwenjin111.github.io/offline-creator-tools/tools/url-email-extractor.html): Extract and deduplicate URLs, domains, and emails into Excel CSV.
+- [Word & CJK Counter + Case Tool](https://songwenjin111.github.io/offline-creator-tools/tools/word-counter.html): English/CJK word count, reading time, slugify, Title Case, and line dedupe.
+- [Local JWT Decoder & Expiration Checker](https://songwenjin111.github.io/offline-creator-tools/tools/jwt-decoder.html): Decode JWT header and claims locally without leaking auth tokens.
+- [Base64 & Image Data URI Tool](https://songwenjin111.github.io/offline-creator-tools/tools/base64-encoder-decoder.html): UTF-8 safe Base64 encode/decode and local file-to-Data-URI conversion.
+- [Local Regex Tester & CSV Extractor](https://songwenjin111.github.io/offline-creator-tools/tools/regex-tester.html): Live JavaScript regex testing, highlighting, and match export to CSV.
+- [Cron Expression Explainer](https://songwenjin111.github.io/offline-creator-tools/tools/cron-expression-explainer.html): Explain 5-field cron schedules and calculate the next 10 run timestamps.
+- [Unix Epoch Timestamp Converter](https://songwenjin111.github.io/offline-creator-tools/tools/timestamp-converter.html): Convert Unix seconds/ms and ISO 8601 dates locally.
+- [Local Text & Code Diff Checker](https://songwenjin111.github.io/offline-creator-tools/tools/text-diff-checker.html): Line-by-line LCS text diff and unified diff export completely offline.
+- [Cryptographic UUID, ULID & Password Generator](https://songwenjin111.github.io/offline-creator-tools/tools/uuid-password-generator.html): Web Crypto API random UUID v4, ULID, passwords, and 256-bit secrets.
+- [Bulk UTM Campaign Link Builder](https://songwenjin111.github.io/offline-creator-tools/tools/utm-link-builder.html): Build clean multi-channel UTM links and export campaign CSV offline.
+
+## Microsoft Edge & Chrome Extensions
+- [ClipClean (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk): Web to Markdown & HTML Table to Excel CSV.
+- [ChatExport (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/lnnojkjpbbcmigcoepmfpiikdnoocaee): Export ChatGPT, Gemini, Claude & DeepSeek chats to Markdown & Light PDF.
+- [AssetSnap Pro](https://1236493566956.gumroad.com/l/ttytd): Webpage colors, fonts, HD images & inline SVG batch downloader.
+- [TabVault Pro](https://1236493566956.gumroad.com/l/zmlhso): Local browser tab & session workspace manager.
+- [QuickQR Pro](https://1236493566956.gumroad.com/l/ymlofx): Offline ISO 18004 QR generator & webpage link/email extractor.
+- [JsonLens Pro](https://1236493566956.gumroad.com/l/bsgokx): Local JSON tree viewer, structural diff, and CSV/TypeScript/YAML converter.
+- [All-in-One Extensions Pro Bundle](https://1236493566956.gumroad.com/l/cfkfow): Lifetime Pro keys bundle (50% off with code LAUNCH50).
+
+## Single-File Offline Apps
+- [Card & Carousel Studio](https://1236493566956.gumroad.com/l/lnnbkh): Offline HTML5 Canvas social carousel generator + 10 AI prompts.
+- [Subtitle & Transcript Studio](https://1236493566956.gumroad.com/l/bjgvpp): Offline SRT/VTT/ASS/LRC cleaner, bilingual merger & Markdown exporter.
+- [Offline Creator Toolkit (2-in-1 Bundle)](https://1236493566956.gumroad.com/l/zqlrma): Both single-file offline apps together.
+- [Lumina — 25 Flagship Wallpapers](https://1236493566956.gumroad.com/l/xkorsm): Free / Pay-What-You-Want 2K/4K desktop & mobile wallpapers.

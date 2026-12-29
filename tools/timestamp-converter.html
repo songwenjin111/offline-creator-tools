@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local Unix Epoch Timestamp &amp; ISO 8601 Date Converter</title>
+  <meta name="description" content="Convert Unix timestamps in seconds or milliseconds to ISO 8601, UTC, local time, and relative time—or convert any date back to Unix epoch offline.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/timestamp-converter.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local Unix Timestamp Converter",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Convert Unix epoch seconds and milliseconds to ISO 8601, UTC, and local date strings offline."
+  }
+  </script>
+  <style>
+    :root { --bg: #F3F8FC; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #D7E4EE; --accent: #0284C7; --accent-hover: #0369A1; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: grid; gap: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input { flex: 1; min-width: 240px; padding: 10px 13px; border-radius: 9px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 15px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .stat { background: #F8FBFE; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .stat small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat strong { font-family: ui-monospace, Consolas, monospace; font-size: 14px; word-break: break-all; }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="cron-expression-explainer.html">Cron Explainer</a>
+        <a href="jwt-decoder.html">JWT Decoder</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local Unix Epoch Timestamp &amp; Date Converter</h1>
+    <p class="lead">Auto-detects seconds, milliseconds, microseconds, or ISO 8601 date strings and converts them instantly in your browser.</p>
+
+    <div class="card">
+      <div class="row">
+        <input id="tsIn" type="text" placeholder="Enter Unix timestamp or ISO date (e.g. 1798560000 or 2026-12-30T00:00:00Z)">
+        <button id="btnNow" class="btn primary" type="button">Use Current Time</button>
+      </div>
+      <div id="gridOut" class="grid"></div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Need local JSON formatting, structural diff &amp; TypeScript inference?</h2>
+        <p>Get <strong>JsonLens Pro</strong> for Edge &amp; Chrome — inspect API payloads without sending private data to online websites.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50" target="_blank" rel="noopener noreferrer">Get JsonLens Pro ($2.50)</a>
+    </section>
+  </main>
+
+  <script>
+    const inEl = document.getElementById('tsIn');
+    const grid = document.getElementById('gridOut');
+
+    function parseInput(raw) {
+      const s = raw.trim();
+      if (/^-?\d+$/.test(s)) {
+        const n = Number(s);
+        if (Math.abs(n) > 1e14) return new Date(Math.round(n / 1000)); // microseconds
+        if (Math.abs(n) > 1e11) return new Date(n); // milliseconds
+        return new Date(n * 1000); // seconds
+      }
+      return new Date(s);
+    }
+
+    function render() {
+      const d = parseInput(inEl.value);
+      if (Number.isNaN(d.getTime())) {
+        grid.innerHTML = '<div class="stat"><small>Status</small><strong>Invalid date or Unix epoch value</strong></div>';
+        return;
+      }
+      const sec = Math.floor(d.getTime() / 1000);
+      const ms = d.getTime();
+      const rows = [
+        ['Unix Seconds', String(sec)],
+        ['Unix Milliseconds', String(ms)],
+        ['ISO 8601 (UTC)', d.toISOString()],
+        ['UTC Readable', d.toUTCString()],
+        ['Your Local Time', d.toLocaleString()],
+        ['Timezone Offset', `UTC${-d.getTimezoneOffset() >= 0 ? '+' : ''}${(-d.getTimezoneOffset() / 60).toFixed(1)}h`]
+      ];
+      grid.innerHTML = rows.map(([k, v]) => `<div class="stat"><small>${k}</small><strong>${v}</strong></div>`).join('');
+    }
+
+    document.getElementById('btnNow').addEventListener('click', () => { inEl.value = String(Math.floor(Date.now() / 1000)); render(); });
+    inEl.addEventListener('input', render);
+    inEl.value = String(Math.floor(Date.now() / 1000));
+    render();
+  </script>
+</body>
+</html>

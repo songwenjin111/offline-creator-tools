@@ -1,51 +1,53 @@
-# Offline Creator Tools — Privacy-First Browser Utilities & Edge/Chrome Extensions
+# Offline Creator Tools — 22 Free Local Browser Utilities & 10 Privacy-First Extensions
 
 > **100% browser-local utilities & zero-dependency Manifest V3 extensions.** Zero cloud uploads, zero accounts, zero tracking.
 
-🌐 **Live Free Tools Portal**: https://songwenjin111.github.io/offline-creator-tools/
+- 🌐 **Live 22 Free Offline Tools Portal**: https://songwenjin111.github.io/offline-creator-tools/
+- 🤖 **AI Search Index (`llms.txt`)**: https://songwenjin111.github.io/offline-creator-tools/llms.txt
+- 🗺️ **Sitemap**: https://songwenjin111.github.io/offline-creator-tools/sitemap.xml
 
 ---
 
-## Free Client-Side Browser Tools (11 Utilities — No Sign-Up, Zero Uploads)
+## 22 Free Client-Side Browser Tools (No Sign-Up, Zero Uploads)
 
-| Tool | What It Does | Open Tool |
+| Category | Tool | Open |
 | :--- | :--- | :--- |
-| **SRT & VTT Subtitle Cleaner** | Strip timestamps, sequence numbers, and duplicate captions into clean transcripts & Markdown | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/srt-to-text.html) |
-| **SRT ↔ WebVTT Converter & Shifter** | Convert between `.srt` and `.vtt` and shift subtitle timing forward/backward in seconds | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/srt-vtt-converter.html) |
-| **HTML & Rich Text to Markdown** | Paste formatted webpage content or raw HTML and convert to Obsidian-ready Markdown | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/html-to-markdown.html) |
-| **AI Chat to Markdown & Print PDF** | Remove UI clutter from copied ChatGPT, Gemini, Claude & DeepSeek chats and print light PDF | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/ai-chat-to-markdown.html) |
-| **Offline ISO 18004 QR Generator** | Generate scannable 600px PNG & vector SVG QR codes completely offline (zero external APIs) | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/qr-generator.html) |
-| **Local JSON to CSV & TypeScript** | Format JSON, flatten nested objects into Excel UTF-8 CSV, and infer TypeScript interfaces | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/json-to-csv.html) |
-| **Local Structural JSON Diff & YAML** | Compare two JSON payloads structurally by JSONPath (ignoring key order) & export YAML | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/json-diff-yaml.html) |
-| **Markdown & HTML Table to CSV** | Convert Markdown pipe tables or raw HTML tables into Excel UTF-8 BOM CSV locally | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/markdown-table-to-csv.html) |
-| **Image & CSS Color Palette Extractor** | Extract dominant HEX swatches from any local image or CSS into `:root` variables or Tailwind | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/css-palette-extractor.html) |
-| **URL, Domain & Email Extractor** | Bulk extract & deduplicate links, unique domains, and emails into Excel CSV or Markdown | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/url-email-extractor.html) |
-| **Word & CJK Counter + Case Tool** | Real-time English/CJK word count, reading time, slugify, Title Case, and line deduplicator | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/word-counter.html) |
+| **Markdown & AI** | HTML & Rich Text to Markdown Converter (Obsidian Ready) | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/html-to-markdown.html) |
+| **Markdown & AI** | AI Chat to Clean Markdown & Light PDF Formatter | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/ai-chat-to-markdown.html) |
+| **Markdown & AI** | Markdown Live Preview & Clean Vector PDF Exporter | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/markdown-preview-pdf.html) |
+| **Markdown & AI** | Word & CJK Counter + Case & Dedupe Utility | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/word-counter.html) |
+| **Subtitles** | SRT & VTT Subtitle Cleaner to Transcript / Markdown | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/srt-to-text.html) |
+| **Subtitles** | SRT ↔ WebVTT Converter & Timing Shifter | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/srt-vtt-converter.html) |
+| **Data & Tables** | Local JSON Formatter & JSON to CSV / TypeScript | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/json-to-csv.html) |
+| **Data & Tables** | Structural JSON Diff (JSONPath) & JSON to YAML | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/json-diff-yaml.html) |
+| **Data & Tables** | Markdown & HTML Table to Excel UTF-8 BOM CSV | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/markdown-table-to-csv.html) |
+| **Data & Tables** | CSV to JSON, Markdown Table & SQL INSERT Converter | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/csv-to-json-markdown.html) |
+| **Developer** | Local JWT Decoder & Expiration Inspector | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/jwt-decoder.html) |
+| **Developer** | Base64 Encoder/Decoder & Image Data URI Tool | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/base64-encoder-decoder.html) |
+| **Developer** | Local Regex Tester, Highlighter & CSV Extractor | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/regex-tester.html) |
+| **Developer** | Cron Expression Explainer & Next 10 Run Times | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/cron-expression-explainer.html) |
+| **Developer** | Unix Epoch Timestamp ↔ ISO 8601 Date Converter | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/timestamp-converter.html) |
+| **Developer** | Local Line-by-Line Text & Code Diff Checker | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/text-diff-checker.html) |
+| **Security** | Cryptographic UUID v4, ULID & Password Generator | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/uuid-password-generator.html) |
+| **Design & Web** | Image & CSS Color Palette Extractor (CSS / Tailwind) | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/css-palette-extractor.html) |
+| **Design & Web** | Local SVG Viewer, Minifier & 512px PNG Exporter | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/svg-optimizer-preview.html) |
+| **Links & QR** | Offline ISO 18004 QR Code Generator (PNG & SVG) | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/qr-generator.html) |
+| **Links & QR** | Bulk URL, Domain & Email Extractor to Excel CSV | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/url-email-extractor.html) |
+| **Marketing** | Bulk UTM Campaign Link Builder & CSV Exporter | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/utm-link-builder.html) |
 
 ---
 
 ## Privacy-First Microsoft Edge & Chrome MV3 Extensions
 
-All extensions run **100% locally** with zero analytics, zero cloud sync, and optional one-time Lifetime Pro keys (use code `LAUNCH50` for 50% off):
+1. **ClipClean** — Web to Markdown & HTML Table to Excel CSV: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk) · [Pro Key](https://1236493566956.gumroad.com/l/ndthpx/LAUNCH50)
+2. **ChatExport** — Export ChatGPT, Gemini, Claude & DeepSeek Chats to Markdown & PDF: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/lnnojkjpbbcmigcoepmfpiikdnoocaee) · [Pro Key](https://1236493566956.gumroad.com/l/opspn/LAUNCH50)
+3. **AssetSnap** — Webpage Colors, Fonts, HD Images & Inline SVG Downloader · [Pro Key](https://1236493566956.gumroad.com/l/ttytd/LAUNCH50)
+4. **TabVault** — Local Tab & Session Workspace Manager · [Pro Key](https://1236493566956.gumroad.com/l/zmlhso/LAUNCH50)
+5. **QuickQR** — Offline QR Generator & Webpage Link/Email CSV Extractor · [Pro Key](https://1236493566956.gumroad.com/l/ymlofx/LAUNCH50)
+6. **JsonLens** — Local JSON Tree Viewer, Diff & CSV/TypeScript/YAML Converter · [Pro Key](https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50)
+7. **PromptVault** — Local AI Prompt Library & `{{Variable}}` Injector
+8. **SnapNote** — 4-Color Webpage Highlighter & Obsidian Markdown Notes
+9. **ReadEase** — Distraction-Free Reader Mode & Clean Print/PDF (100% Free)
+10. **FocusGrid** — Offline Pomodoro Timer, Priorities & Quick Scratchpad (100% Free)
 
-1. **ClipClean — Web to Markdown & Table to CSV**
-   - ✅ [Install Free on Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk) · [Pro Lifetime Key](https://1236493566956.gumroad.com/l/ndthpx/LAUNCH50)
-2. **ChatExport — Export AI Chats to Markdown & PDF** (ChatGPT, Gemini, Claude, DeepSeek, Perplexity)
-   - ✅ [Install Free on Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/lnnojkjpbbcmigcoepmfpiikdnoocaee) · [Pro Lifetime Key](https://1236493566956.gumroad.com/l/opspn/LAUNCH50)
-3. **AssetSnap — Webpage Colors, Fonts, HD Images & SVG Downloader** · [Pro Lifetime Key](https://1236493566956.gumroad.com/l/ttytd/LAUNCH50)
-4. **TabVault — Local Tab & Session Workspace Manager** · [Pro Lifetime Key](https://1236493566956.gumroad.com/l/zmlhso/LAUNCH50)
-5. **QuickQR — Offline QR Generator & Webpage Link/Email CSV Extractor** · [Pro Lifetime Key](https://1236493566956.gumroad.com/l/ymlofx/LAUNCH50)
-6. **JsonLens — Local JSON Tree Viewer, Diff & CSV/TypeScript/YAML Converter** · [Pro Lifetime Key](https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50)
-7. **PromptVault — Local AI Prompt Library & `{{Variable}}` Injector** · [Pro Lifetime Key](https://1236493566956.gumroad.com/l/kxvtkx/LAUNCH50)
-8. **SnapNote — 4-Color Webpage Highlighter & Obsidian Markdown Notes** · [Pro Lifetime Key](https://1236493566956.gumroad.com/l/auhgp/LAUNCH50)
-
-🎁 **All-in-One Extensions Pro Lifetime Bundle (Save 50%+)**: https://1236493566956.gumroad.com/l/cfkfow/LAUNCH50
-
----
-
-## Standalone Single-File Offline Apps
-
-- **Card & Carousel Studio** (8 templates, 4 social ratios, pure-JS ZIP export + 10 AI prompts): https://1236493566956.gumroad.com/l/lnnbkh/LAUNCH50
-- **Subtitle & Transcript Studio** (SRT/VTT/ASS/LRC cleaner, bilingual merger, Markdown export): https://1236493566956.gumroad.com/l/bjgvpp/LAUNCH50
-- **Offline Creator Toolkit (2-in-1 Bundle)**: https://1236493566956.gumroad.com/l/zqlrma/LAUNCH50
-- **Lumina — 25 Flagship 2K/4K Wallpapers (Free / Pay What You Want)**: https://1236493566956.gumroad.com/l/xkorsm
+🎁 **All-in-One Extensions Pro Bundle (50% off with `LAUNCH50`)**: https://1236493566956.gumroad.com/l/cfkfow/LAUNCH50

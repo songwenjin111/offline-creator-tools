@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local Bulk UTM Campaign Link Builder &amp; CSV Exporter</title>
+  <meta name="description" content="Build clean, consistent Google Analytics UTM tracking URLs in bulk (across LinkedIn, X, YouTube, Newsletter, Dev.to) and export a campaign CSV sheet 100% offline.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/utm-link-builder.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local Bulk UTM Link Builder",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Generate single or multi-channel UTM tracking links and download campaign spreadsheets offline."
+  }
+  </script>
+  <style>
+    :root { --bg: #F6F7FB; --surface: #FFFFFF; --text: #111827; --muted: #4B5563; --border: #D9DFEB; --accent: #4F46E5; --accent-hover: #4338CA; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: grid; gap: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .field { display: grid; gap: 4px; }
+    .field label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    input, textarea { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+    textarea { min-height: 170px; resize: vertical; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .status { font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="qr-generator.html">Offline QR</a>
+        <a href="url-email-extractor.html">URL Extractor</a>
+        <a href="word-counter.html">Word Counter</a>
+        <a href="../#tools">Offline Apps</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local Bulk UTM Campaign Link Builder</h1>
+    <p class="lead">Generate clean, lowercase UTM tracking URLs across multiple traffic sources in one click and export a ready-to-share Excel CSV sheet locally.</p>
+
+    <div class="card">
+      <div class="field">
+        <label for="baseUrl">Destination URL</label>
+        <input id="baseUrl" type="url" value="https://songwenjin111.github.io/offline-creator-tools/">
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="uSources">utm_source (comma-separated for bulk)</label><input id="uSources" value="linkedin, x, youtube, newsletter, devto"></div>
+        <div class="field"><label for="uMedium">utm_medium</label><input id="uMedium" value="social"></div>
+        <div class="field"><label for="uCampaign">utm_campaign</label><input id="uCampaign" value="launch_2026"></div>
+        <div class="field"><label for="uContent">utm_content (optional)</label><input id="uContent" value="hero_cta"></div>
+      </div>
+      <div class="controls">
+        <button id="btnCopy" class="btn primary" type="button">Copy All Links</button>
+        <button id="btnCsv" class="btn" type="button">Download Campaign CSV</button>
+      </div>
+      <textarea id="outLinks" readonly spellcheck="false"></textarea>
+      <div id="status" class="status">Ready.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Turn campaign links into 100 offline PNG/SVG QR codes in 1 ZIP</h2>
+        <p>Use <strong>QuickQR Pro</strong> for Edge &amp; Chrome or try our free <a href="qr-generator.html">Offline QR Code Generator</a>.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/ymlofx/LAUNCH50" target="_blank" rel="noopener noreferrer">Get QuickQR Pro ($2.50)</a>
+    </section>
+  </main>
+
+  <script>
+    const els = ['baseUrl', 'uSources', 'uMedium', 'uCampaign', 'uContent'].map(id => document.getElementById(id));
+    const outEl = document.getElementById('outLinks');
+    const stEl = document.getElementById('status');
+    let rows = [];
+
+    const slug = s => s.trim().toLowerCase().replace(/\s+/g, '_');
+
+    function build() {
+      rows = [];
+      try {
+        const base = new URL(els[0].value.trim());
+        const sources = els[1].value.split(',').map(slug).filter(Boolean);
+        const medium = slug(els[2].value);
+        const camp = slug(els[3].value);
+        const content = slug(els[4].value);
+        for (const src of (sources.length ? sources : ['direct'])) {
+          const u = new URL(base.toString());
+          u.searchParams.set('utm_source', src);
+          if (medium) u.searchParams.set('utm_medium', medium);
+          if (camp) u.searchParams.set('utm_campaign', camp);
+          if (content) u.searchParams.set('utm_content', content);
+          rows.push({ source: src, medium, campaign: camp, content, url: u.toString() });
+        }
+        outEl.value = rows.map(r => r.url).join('\n');
+        stEl.textContent = `Built ${rows.length} clean UTM tracking URL(s) locally.`;
+      } catch (e) {
+        outEl.value = '';
+        stEl.textContent = 'Enter a valid destination URL starting with https://';
+      }
+    }
+
+    els.forEach(el => el.addEventListener('input', build));
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outEl.value) return;
+      await navigator.clipboard.writeText(outEl.value);
+      stEl.textContent = 'Copied UTM links to clipboard.';
+    });
+    document.getElementById('btnCsv').addEventListener('click', () => {
+      if (!rows.length) return;
+      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + ['utm_source,utm_medium,utm_campaign,utm_content,full_url', ...rows.map(r => [r.source, r.medium, r.campaign, r.content, r.url].map(q).join(','))].join('\r\n');
+      const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = u; a.download = 'utm-campaign-links.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+    build();
+  </script>
+</body>
+</html>

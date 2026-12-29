@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local JWT Decoder &amp; Expiration Inspector (100% Offline, Zero Uploads)</title>
+  <meta name="description" content="Decode JSON Web Tokens (JWT) header and payload locally in your browser without sending sensitive auth tokens to any third-party server. Checks exp, iat, and nbf timestamps automatically.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/jwt-decoder.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local JWT Decoder & Expiration Checker",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Decode JWT header and payload completely offline in your browser with automatic expiration countdown."
+  }
+  </script>
+  <style>
+    :root { --bg: #F3F8FC; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #D7E4EE; --accent: #0284C7; --accent-hover: #0369A1; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    textarea { width: 100%; min-height: 110px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .out-box { min-height: 220px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; margin-top: 10px; }
+    .badge.ok { background: #DCFCE7; color: #166534; }
+    .badge.exp { background: #FEE2E2; color: #991B1B; }
+    .badge.warn { background: #FEF3C7; color: #92400E; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="json-diff-yaml.html">JSON Diff</a>
+        <a href="base64-encoder-decoder.html">Base64 Tool</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local JWT Decoder &amp; Expiration Inspector</h1>
+    <p class="lead">Never paste production auth tokens into cloud decoders. Inspect JWT headers, claims, and human-readable <code>exp</code> / <code>iat</code> timestamps 100% locally in your browser.</p>
+
+    <div class="card">
+      <label for="jwtIn" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Encoded JWT Token</label>
+      <textarea id="jwtIn" spellcheck="false">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzIwMjYiLCJuYW1lIjoiQWxpY2UgRGV2Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4NTYwMDAwLCJleHAiOjE5MDAwMDAwMDB9.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk</textarea>
+      <div id="statusBadge" class="badge ok">Decoded locally · Zero network requests</div>
+
+      <div class="grid">
+        <div>
+          <label for="hdrOut" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Header (Algorithm &amp; Type)</label>
+          <textarea id="hdrOut" class="out-box" readonly spellcheck="false"></textarea>
+        </div>
+        <div>
+          <label for="payOut" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Payload (Claims &amp; Dates)</label>
+          <textarea id="payOut" class="out-box" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Inspect API JSON, run structural diffs &amp; convert to CSV/TypeScript right in your browser</h2>
+        <p>Get <strong>JsonLens Pro</strong> or the <strong>All-in-One Edge &amp; Chrome Extensions Bundle</strong> — 100% local developer utilities with zero subscriptions.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50" target="_blank" rel="noopener noreferrer">Get JsonLens Pro ($2.50 w/ LAUNCH50)</a>
+    </section>
+  </main>
+
+  <script>
+    const inEl = document.getElementById('jwtIn');
+    const hdrEl = document.getElementById('hdrOut');
+    const payEl = document.getElementById('payOut');
+    const badge = document.getElementById('statusBadge');
+
+    function b64UrlDecode(str) {
+      let s = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      const bin = atob(s);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function decode() {
+      const raw = inEl.value.trim().replace(/^Bearer\s+/i, '');
+      const parts = raw.split('.');
+      if (parts.length < 2) {
+        hdrEl.value = ''; payEl.value = '';
+        badge.className = 'badge warn';
+        badge.textContent = 'Enter a valid 3-part JWT (header.payload.signature).';
+        return;
+      }
+      try {
+        const hdr = JSON.parse(b64UrlDecode(parts[0]));
+        const pay = JSON.parse(b64UrlDecode(parts[1]));
+        hdrEl.value = JSON.stringify(hdr, null, 2);
+        const notes = [];
+        const now = Math.floor(Date.now() / 1000);
+        if (typeof pay.iat === 'number') notes.push(`// iat: ${new Date(pay.iat * 1000).toISOString()}`);
+        if (typeof pay.nbf === 'number') notes.push(`// nbf: ${new Date(pay.nbf * 1000).toISOString()}`);
+        if (typeof pay.exp === 'number') {
+          const dt = new Date(pay.exp * 1000).toISOString();
+          const expired = pay.exp < now;
+          notes.push(`// exp: ${dt} (${expired ? 'EXPIRED' : 'VALID'})`);
+          badge.className = expired ? 'badge exp' : 'badge ok';
+          badge.textContent = expired ? `Expired at ${dt} · Decoded 100% locally` : `Valid until ${dt} · Decoded 100% locally`;
+        } else {
+          badge.className = 'badge ok';
+          badge.textContent = 'Valid JWT structure (no exp claim) · Decoded 100% locally';
+        }
+        payEl.value = (notes.length ? notes.join('\n') + '\n\n' : '') + JSON.stringify(pay, null, 2);
+      } catch (e) {
+        hdrEl.value = ''; payEl.value = '';
+        badge.className = 'badge exp';
+        badge.textContent = `Decode error: ${e.message}`;
+      }
+    }
+
+    inEl.addEventListener('input', decode);
+    decode();
+  </script>
+</body>
+</html>

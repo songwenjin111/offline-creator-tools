@@ -419,9 +419,10 @@
     <section class="tools-section" id="free-tools" style="padding-top: 8px;">
       <div class="container">
         <div style="border-top: 1px solid var(--border); padding: 48px 0 12px;">
-          <h2 style="margin: 0 0 10px; font-size: var(--text-heading); font-weight: 700; letter-spacing: -0.025em;">Free Browser Tools (Zero Uploads)</h2>
-          <p style="margin: 0 0 24px; color: var(--muted); max-width: 60ch;">Try our free 100% client-side utilities right here in your browser — no sign-up, no servers, no limits.</p>
-          <div class="faq-grid">
+          <h2 style="margin: 0 0 10px; font-size: var(--text-heading); font-weight: 700; letter-spacing: -0.025em;">22 Free Browser Tools (Zero Uploads)</h2>
+          <p style="margin: 0 0 16px; color: var(--muted); max-width: 64ch;">100% client-side utilities that run locally in your browser — no sign-up, no servers, no limits.</p>
+          <input id="toolSearch" type="search" placeholder="Filter 22 free offline tools (e.g. JSON, JWT, QR, Markdown, SRT, SVG, Cron, Diff)..." aria-label="Filter free offline tools" style="width:100%;max-width:520px;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:0.9375rem;margin-bottom:22px;">
+          <div class="faq-grid" id="freeToolsGrid">
             <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
               <h3>SRT &amp; VTT Subtitle Cleaner</h3>
               <p style="margin-bottom: 14px;">Strip timestamps, cue numbers, and duplicate lines into clean paragraphs &amp; Markdown locally.</p>
@@ -476,6 +477,61 @@
               <h3>SRT ↔ VTT Converter &amp; Shifter</h3>
               <p style="margin-bottom: 14px;">Convert SRT to WebVTT or VTT to SRT and shift subtitle timestamps accurately offline.</p>
               <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/srt-vtt-converter.html">Open SRT/VTT Tool</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>Local JWT Decoder &amp; Expiry</h3>
+              <p style="margin-bottom: 14px;">Inspect JWT headers, payloads, and exp/iat timestamps offline without leaking auth tokens.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/jwt-decoder.html">Open JWT Decoder</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>Base64 &amp; Image Data URI</h3>
+              <p style="margin-bottom: 14px;">UTF-8 Base64 encode/decode, URL-safe Base64, and local image-to-Data-URI conversion.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/base64-encoder-decoder.html">Open Base64 Tool</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>Local Regex Tester &amp; CSV</h3>
+              <p style="margin-bottom: 14px;">Test JavaScript regexes offline with live match highlighting and 1-click CSV export.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/regex-tester.html">Open Regex Tester</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>CSV to JSON, Markdown &amp; SQL</h3>
+              <p style="margin-bottom: 14px;">Convert private CSV spreadsheets into JSON arrays, Markdown tables, or SQL INSERTs.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/csv-to-json-markdown.html">Open CSV Converter</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>Cron Expression Explainer</h3>
+              <p style="margin-bottom: 14px;">Verify 5-field cron schedules and calculate the next 10 local &amp; UTC run timestamps.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/cron-expression-explainer.html">Open Cron Tool</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>Unix Epoch Timestamp Tool</h3>
+              <p style="margin-bottom: 14px;">Convert Unix seconds/milliseconds and ISO 8601 dates to UTC &amp; local time instantly.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/timestamp-converter.html">Open Timestamp Tool</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>Markdown Live Preview &amp; PDF</h3>
+              <p style="margin-bottom: 14px;">Preview Markdown side-by-side and print crisp light-mode vector PDFs or standalone HTML.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/markdown-preview-pdf.html">Open Markdown PDF</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>SVG Minifier &amp; PNG Exporter</h3>
+              <p style="margin-bottom: 14px;">Preview inline SVGs, strip bloat, copy compact CSS Data URIs, or render 512px PNGs.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/svg-optimizer-preview.html">Open SVG Tool</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>Local Text &amp; Code Diff</h3>
+              <p style="margin-bottom: 14px;">Compare sensitive configs or code line-by-line locally and copy unified diffs offline.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/text-diff-checker.html">Open Text Diff</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>UUID, ULID &amp; Password Gen</h3>
+              <p style="margin-bottom: 14px;">Web Crypto API bulk UUID v4, sortable ULIDs, 24-char passwords &amp; 256-bit hex secrets.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/uuid-password-generator.html">Open Crypto Gen</a>
+            </div>
+            <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
+              <h3>Bulk UTM Link Builder</h3>
+              <p style="margin-bottom: 14px;">Generate clean multi-channel UTM tracking links and export a campaign CSV sheet.</p>
+              <a class="btn-primary" style="padding: 9px 16px; font-size: 0.875rem;" href="tools/utm-link-builder.html">Open UTM Builder</a>
             </div>
             <div class="faq-item" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;">
               <h3>All 6 Edge Extensions Pro Bundle</h3>
@@ -805,5 +861,16 @@
       <a href="https://1236493566956.gumroad.com" target="_blank" rel="noopener noreferrer">Storefront on Gumroad</a>
     </div>
   </footer>
+  <script>
+    const ts = document.getElementById('toolSearch');
+    if (ts) {
+      ts.addEventListener('input', () => {
+        const q = ts.value.trim().toLowerCase();
+        document.querySelectorAll('#freeToolsGrid .faq-item').forEach((card) => {
+          card.style.display = !q || card.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+      });
+    }
+  </script>
 </body>
 </html>

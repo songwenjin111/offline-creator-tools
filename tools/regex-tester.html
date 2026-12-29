@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local Regex Tester, Match Highlighter &amp; CSV Extractor</title>
+  <meta name="description" content="Test JavaScript regular expressions offline with live match highlighting, capture group inspection, and 1-click CSV export of all matches.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/regex-tester.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local Regex Tester & Match Extractor",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Live client-side JavaScript regular expression tester, highlighter, and match-to-CSV extractor."
+  }
+  </script>
+  <style>
+    :root { --bg: #F6F7FB; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #D9DFEB; --accent: #4F46E5; --accent-hover: #4338CA; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: grid; gap: 14px; }
+    .pat-row { display: grid; grid-template-columns: 1fr 120px auto; gap: 10px; }
+    input, textarea { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+    textarea { min-height: 180px; resize: vertical; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .hl-box { min-height: 180px; padding: 12px; border-radius: 9px; border: 1px solid var(--border); background: #FAFBFD; font-family: ui-monospace, Consolas, monospace; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+    .hl-box mark { background: #FDE047; color: #111827; padding: 1px 2px; border-radius: 3px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .status { font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid, .pat-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="url-email-extractor.html">URL Extractor</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="jwt-decoder.html">JWT Decoder</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local Regex Tester &amp; Match Extractor</h1>
+    <p class="lead">Test regular expressions against sensitive logs or private datasets locally in your browser with live match highlighting and 1-click CSV export.</p>
+
+    <div class="card">
+      <div class="pat-row">
+        <input id="patIn" type="text" value="([a-z0-9._%+-]+)@([a-z0-9.-]+\.[a-z]{2,})" placeholder="Regular expression pattern">
+        <input id="flagIn" type="text" value="gi" placeholder="Flags (gi)">
+        <button id="btnCsv" class="btn primary" type="button">Export Matches CSV</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="txtIn" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Test String</label>
+          <textarea id="txtIn" spellcheck="false">Order #1024 from alice.dev@example.com
+Support ticket assigned to ops+alert@acme.org
+Invalid: not-an-email@
+Billing receipt sent to finance@studio.io</textarea>
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Highlighted Matches</label>
+          <div id="hlOut" class="hl-box"></div>
+        </div>
+      </div>
+      <div id="status" class="status">0 matches found locally.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Extract tables, links, emails &amp; JSON straight from live webpages</h2>
+        <p>Install <strong>ClipClean</strong> free on Microsoft Edge or grab our All-in-One privacy-first extensions bundle.</p>
+      </div>
+      <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk" target="_blank" rel="noopener noreferrer">Install ClipClean Free on Edge</a>
+    </section>
+  </main>
+
+  <script>
+    const patEl = document.getElementById('patIn');
+    const flagEl = document.getElementById('flagIn');
+    const txtEl = document.getElementById('txtIn');
+    const hlOut = document.getElementById('hlOut');
+    const stEl = document.getElementById('status');
+    let lastMatches = [];
+
+    const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+    function run() {
+      lastMatches = [];
+      try {
+        const flags = flagEl.value.includes('g') ? flagEl.value : flagEl.value + 'g';
+        const re = new RegExp(patEl.value, flags);
+        const text = txtEl.value;
+        let html = '';
+        let lastIdx = 0;
+        let m;
+        let guard = 0;
+        while ((m = re.exec(text)) !== null && guard < 2000) {
+          guard++;
+          if (m[0] === '') { re.lastIndex++; continue; }
+          html += esc(text.slice(lastIdx, m.index)) + `<mark>${esc(m[0])}</mark>`;
+          lastIdx = m.index + m[0].length;
+          lastMatches.push({ match: m[0], groups: m.slice(1) });
+        }
+        html += esc(text.slice(lastIdx));
+        hlOut.innerHTML = html;
+        stEl.textContent = `Found ${lastMatches.length} match(es) locally.`;
+      } catch (e) {
+        hlOut.textContent = txtEl.value;
+        stEl.textContent = `Regex syntax error: ${e.message}`;
+      }
+    }
+
+    patEl.addEventListener('input', run);
+    flagEl.addEventListener('input', run);
+    txtEl.addEventListener('input', run);
+    document.getElementById('btnCsv').addEventListener('click', () => {
+      if (!lastMatches.length) return;
+      const maxG = Math.max(0, ...lastMatches.map(x => x.groups.length));
+      const hdr = ['Match', ...Array.from({ length: maxG }, (_, i) => `Group ${i + 1}`)];
+      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [hdr.map(q).join(','), ...lastMatches.map(x => [x.match, ...Array.from({ length: maxG }, (_, i) => x.groups[i] ?? '')].map(q).join(','))].join('\r\n');
+      const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = u; a.download = 'regex-matches.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+    run();
+  </script>
+</body>
+</html>
