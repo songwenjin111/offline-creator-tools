@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Online SRT &amp; VTT Subtitle Cleaner — Convert Subtitles to Clean Text &amp; Markdown</title>
+  <meta name="description" content="Remove timestamps, sequence numbers, and duplicate lines from SRT and VTT subtitle files 100% locally in your browser. Zero uploads, instant clean text &amp; Markdown export.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/srt-to-text.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free SRT & VTT Subtitle Cleaner",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% client-side SRT and VTT subtitle timestamp remover and paragraph merger."
+  }
+  </script>
+  <style>
+    :root { --bg: #F7F8FA; --surface: #FFFFFF; --text: #111827; --muted: #4B5563; --border: #E5E7EB; --accent: #1D4ED8; --accent-hover: #1E40AF; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1040px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 18px; font-size: 14px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1040px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 66ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 300px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 13px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 15px; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    label.opt { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); }
+    .stats { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="srt-to-text.html">SRT Cleaner</a>
+        <a href="qr-generator.html">Offline QR</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free SRT &amp; VTT Subtitle Cleaner</h1>
+    <p class="lead">Strip timestamps, cue numbers, HTML tags, and duplicate YouTube lines into clean readable paragraphs or Markdown — 100% locally in your browser with zero uploads.</p>
+
+    <div class="card">
+      <div class="controls">
+        <label class="btn" for="fileInput">Load .srt / .vtt File</label>
+        <input id="fileInput" type="file" accept=".srt,.vtt,.txt" style="display:none">
+        <label class="opt"><input id="mergePara" type="checkbox" checked> Merge into paragraphs</label>
+        <label class="opt"><input id="dedupeLines" type="checkbox" checked> Deduplicate consecutive lines</label>
+        <button type="button" id="btnSample" class="btn">Load Sample</button>
+        <button type="button" id="btnCopy" class="btn primary">Copy Clean Text</button>
+        <button type="button" id="btnDownload" class="btn">Download .md</button>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="rawInput" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Raw SRT / VTT Subtitles</label>
+          <textarea id="rawInput" placeholder="Paste SRT or VTT subtitle content here..."></textarea>
+        </div>
+        <div>
+          <label for="cleanOutput" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Clean Transcript Output</label>
+          <textarea id="cleanOutput" readonly placeholder="Clean text appears instantly..."></textarea>
+        </div>
+      </div>
+      <div id="stats" class="stats">100% browser-local processing · Nothing is uploaded.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Need batch SRT/VTT conversion, bilingual merge &amp; offline HTML app?</h2>
+        <p>Get the complete single-file <strong>Subtitle &amp; Transcript Studio</strong> (pay once, works offline forever) — <strong>$1.50</strong> with code <strong>LAUNCH50</strong>.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/bjgvpp/LAUNCH50" target="_blank" rel="noopener noreferrer">Get Full Offline Studio</a>
+    </section>
+  </main>
+
+  <script>
+    const rawEl = document.getElementById('rawInput');
+    const outEl = document.getElementById('cleanOutput');
+    const mergeEl = document.getElementById('mergePara');
+    const dedupeEl = document.getElementById('dedupeLines');
+    const statsEl = document.getElementById('stats');
+
+    function cleanSubtitles(raw) {
+      const lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+      const kept = [];
+      let prev = '';
+      for (let line of lines) {
+        let t = line.trim();
+        if (!t) continue;
+        if (/^WEBVTT/i.test(t) || /^Kind:/i.test(t) || /^Language:/i.test(t) || /^NOTE\b/i.test(t)) continue;
+        if (/^\d+$/.test(t)) continue;
+        if (/^\d{1,2}:\d{2}(:\d{2})?[.,]\d{3}\s*-->/.test(t)) continue;
+        t = t.replace(/<[^>]+>/g, '').replace(/\{\\[^}]+\}/g, '').replace(/\s+/g, ' ').trim();
+        if (!t) continue;
+        if (dedupeEl.checked && t === prev) continue;
+        prev = t;
+        kept.push(t);
+      }
+      if (!mergeEl.checked) return kept.join('\n');
+      const paras = [];
+      let buf = [];
+      for (const s of kept) {
+        buf.push(s);
+        if (/[.!?。！？]$/.test(s) && buf.join(' ').length > 180) {
+          paras.push(buf.join(' '));
+          buf = [];
+        }
+      }
+      if (buf.length) paras.push(buf.join(' '));
+      return paras.join('\n\n');
+    }
+
+    function run() {
+      const cleaned = cleanSubtitles(rawEl.value);
+      outEl.value = cleaned;
+      const words = cleaned ? cleaned.trim().split(/\s+/).length : 0;
+      statsEl.textContent = `Output: ${cleaned.length} chars · ${words} words · Processed 100% locally.`;
+    }
+
+    ['input', 'change'].forEach((ev) => {
+      rawEl.addEventListener(ev, run);
+      mergeEl.addEventListener(ev, run);
+      dedupeEl.addEventListener(ev, run);
+    });
+
+    document.getElementById('fileInput').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      rawEl.value = await f.text();
+      run();
+    });
+
+    document.getElementById('btnSample').addEventListener('click', () => {
+      rawEl.value = "1\n00:00:01,000 --> 00:00:04,200\nWelcome back! Today we are turning messy SRT files\n\n2\n00:00:04,250 --> 00:00:07,800\ninto clean, readable Markdown notes for Obsidian.\n\n3\n00:00:07,850 --> 00:00:11,000\nEverything runs locally in your browser with zero uploads.";
+      run();
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outEl.value) return;
+      await navigator.clipboard.writeText(outEl.value);
+      statsEl.textContent = 'Copied clean transcript to clipboard.';
+    });
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      if (!outEl.value) return;
+      const blob = new Blob([outEl.value], { type: 'text/markdown;charset=utf-8' });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = 'clean-transcript.md';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+  </script>
+</body>
+</html>

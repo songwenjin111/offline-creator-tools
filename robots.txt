@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://songwenjin111.github.io/offline-creator-tools/sitemap.xml

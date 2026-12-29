@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Offline QR Code Generator — Instant PNG &amp; SVG (URL, Text &amp; Wi-Fi)</title>
+  <meta name="description" content="Generate crisp PNG and vector SVG QR codes 100% locally in your browser with zero tracking or external APIs. Supports URLs, text, and Wi-Fi credentials.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/qr-generator.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Offline QR Code Generator",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% offline ISO 18004 QR code generator for URLs, text, and Wi-Fi with PNG and SVG export."
+  }
+  </script>
+  <style>
+    :root { --bg: #FFF9F5; --surface: #FFFFFF; --text: #111827; --muted: #4B5563; --border: #EEDFD4; --accent: #EA580C; --accent-hover: #C2410C; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1000px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 18px; font-size: 14px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1000px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 64ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: start; }
+    textarea, input, select { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); font-family: inherit; font-size: 14px; margin-bottom: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .preview { text-align: center; }
+    canvas { width: 280px; height: 280px; border: 1px solid var(--border); border-radius: 12px; background: #FFF; display: block; margin: 0 auto 14px; }
+    .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 760px) { .card { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="srt-to-text.html">SRT Cleaner</a>
+        <a href="qr-generator.html">Offline QR</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Offline QR Code Generator</h1>
+    <p class="lead">Create scannable PNG &amp; vector SVG QR codes right inside your browser. Zero server requests, zero tracking links, and zero expiration.</p>
+
+    <div class="card">
+      <div>
+        <label for="qrInput" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">URL or Text (up to 213 bytes)</label>
+        <textarea id="qrInput" rows="4">https://songwenjin111.github.io/offline-creator-tools/</textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <label style="font-size:13px;font-weight:600;">Foreground <input id="fg" type="color" value="#111827" style="height:40px;padding:4px;"></label>
+          <label style="font-size:13px;font-weight:600;">Background <input id="bg" type="color" value="#ffffff" style="height:40px;padding:4px;"></label>
+        </div>
+        <p id="meta" style="font-size:13px;color:var(--muted);margin:0;">100% local ISO/IEC 18004 encoder.</p>
+      </div>
+      <div class="preview">
+        <canvas id="canvas" width="280" height="280"></canvas>
+        <div class="actions">
+          <button type="button" id="btnPng" class="btn primary">Download 600px PNG</button>
+          <button type="button" id="btnSvg" class="btn">Download SVG</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Want 1-click QR codes for any browser tab + Batch 100-QR ZIP?</h2>
+        <p>Try our <strong>QuickQR Browser Extension</strong> for Edge &amp; Chrome — includes active-tab QR, Batch QR ZIP generator, and webpage Link/Email CSV extractor.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/ymlofx/LAUNCH50" target="_blank" rel="noopener noreferrer">Get QuickQR Pro ($2.50 w/ LAUNCH50)</a>
+    </section>
+  </main>
+
+  <script>
+    const VERSIONS=[null,{v:1,data:16,ecPerBlock:10,blocks:[[1,16]],align:[]},{v:2,data:28,ecPerBlock:16,blocks:[[1,28]],align:[6,18]},{v:3,data:44,ecPerBlock:26,blocks:[[1,44]],align:[6,22]},{v:4,data:64,ecPerBlock:18,blocks:[[2,32]],align:[6,26]},{v:5,data:86,ecPerBlock:24,blocks:[[2,43]],align:[6,30]},{v:6,data:108,ecPerBlock:16,blocks:[[4,27]],align:[6,34]},{v:7,data:124,ecPerBlock:18,blocks:[[4,31]],align:[6,22,38]},{v:8,data:154,ecPerBlock:22,blocks:[[2,38],[2,39]],align:[6,24,42]},{v:9,data:182,ecPerBlock:22,blocks:[[3,36],[2,37]],align:[6,26,46]},{v:10,data:216,ecPerBlock:26,blocks:[[4,43],[1,44]],align:[6,28,50]}];
+    const EXP=new Uint8Array(512),LOG=new Uint8Array(256);let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d;}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+    const gfMul=(a,b)=>(a===0||b===0)?0:EXP[LOG[a]+LOG[b]];
+    function rsGen(d){let p=[1];for(let i=0;i<d;i++){const n=new Array(p.length+1).fill(0),f=EXP[i];for(let j=0;j<p.length;j++){n[j]^=p[j];n[j+1]^=gfMul(p[j],f);}p=n;}return p;}
+    function rsEnc(data,ec){const g=rsGen(ec),r=new Uint8Array(ec);for(let i=0;i<data.length;i++){const f=data[i]^r[0];for(let j=0;j<ec-1;j++)r[j]=r[j+1];r[ec-1]=0;if(f)for(let j=0;j<ec;j++)r[j]^=gfMul(g[j+1],f);}return r;}
+    function encodeQR(text){
+      const bytes=new TextEncoder().encode(text);let spec=null;for(let v=1;v<=10;v++){if(bytes.length+(v<10?2:3)<=VERSIONS[v].data){spec=VERSIONS[v];break;}}
+      if(!spec)throw new Error('Max 213 bytes supported.');
+      const bits=[],push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1);};
+      push(4,4);push(bytes.length,spec.v<10?8:16);for(const b of bytes)push(b,8);
+      for(let i=0;i<Math.min(4,spec.data*8-bits.length);i++)bits.push(0);while(bits.length%8)bits.push(0);
+      const db=[];for(let i=0;i<bits.length;i+=8){let v=0;for(let b=0;b<8;b++)v=(v<<1)|bits[i+b];db.push(v);}
+      let p=0;while(db.length<spec.data)db.push([0xec,0x11][p++&1]);
+      const dbs=[],ebs=[];let off=0;for(const[c,s]of spec.blocks)for(let i=0;i<c;i++){const ch=db.slice(off,off+s);off+=s;dbs.push(ch);ebs.push(rsEnc(ch,spec.ecPerBlock));}
+      const cw=[];const md=Math.max(...dbs.map(b=>b.length));for(let i=0;i<md;i++)for(const b of dbs)if(i<b.length)cw.push(b[i]);for(let i=0;i<spec.ecPerBlock;i++)for(const b of ebs)cw.push(b[i]);
+      const n=17+4*spec.v,mod=Array.from({length:n},()=>new Uint8Array(n)),fn=Array.from({length:n},()=>new Uint8Array(n));
+      const sf=(r,c,v)=>{if(r>=0&&r<n&&c>=0&&c<n){mod[r][c]=v?1:0;fn[r][c]=1;}};
+      const df=(t,l)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){const dark=(r>=0&&r<=6&&(c===0||c===6))||(c>=0&&c<=6&&(r===0||r===6))||(r>=2&&r<=4&&c>=2&&c<=4);sf(t+r,l+c,dark?1:0);}};
+      df(0,0);df(0,n-7);df(n-7,0);for(let i=8;i<n-8;i++){sf(6,i,i%2===0);sf(i,6,i%2===0);}
+      const pos=spec.align;for(let i=0;i<pos.length;i++)for(let j=0;j<pos.length;j++){if((i===0&&j===0)||(i===0&&j===pos.length-1)||(i===pos.length-1&&j===0))continue;for(let r=-2;r<=2;r++)for(let c=-2;c<=2;c++)sf(pos[i]+r,pos[j]+c,Math.max(Math.abs(r),Math.abs(c))!==1);}
+      for(let i=0;i<=8;i++)if(i!==6){sf(8,i,0);sf(i,8,0);}for(let i=0;i<8;i++)sf(8,n-1-i,0);for(let i=0;i<7;i++)sf(n-1-i,8,0);sf(n-8,8,1);
+      if(spec.v>=7){let rem=spec.v<<12;for(let i=17;i>=12;i--)if((rem>>>i)&1)rem^=0x1f25<<(i-12);const vb=(spec.v<<12)|rem;for(let i=0;i<18;i++){const bit=(vb>>>i)&1,a=Math.floor(i/3),b=n-11+(i%3);sf(a,b,bit);sf(b,a,bit);}}
+      let bi=0,up=true;for(let rgt=n-1;rgt>=1;rgt-=2){if(rgt===6)rgt=5;for(let st=0;st<n;st++){const r=up?n-1-st:st;for(let k=0;k<2;k++){const c=rgt-k;if(!fn[r][c]){let b=0;if(bi<cw.length*8){b=(cw[bi>>>3]>>>(7-(bi&7)))&1;bi++;}mod[r][c]=b;}}}up=!up;}
+      const apply=(m)=>{const o=mod.map(r=>new Uint8Array(r));for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(fn[r][c])continue;const inv=[()=>(r+c)%2===0,()=>r%2===0,()=>c%3===0,()=>(r+c)%3===0,()=>(Math.floor(r/2)+Math.floor(c/3))%2===0,()=>((r*c)%2+(r*c)%3)===0,()=>(((r*c)%2+(r*c)%3)%2)===0,()=>(((r+c)%2+(r*c)%3)%2)===0][m]();if(inv)o[r][c]^=1;}
+        let rem=m<<10;for(let i=14;i>=10;i--)if((rem>>>i)&1)rem^=0x537<<(i-10);const fmt=((m<<10)|rem)^0x5412;
+        for(let i=0;i<=5;i++)o[8][i]=(fmt>>>(14-i))&1;o[8][7]=(fmt>>>8)&1;o[8][8]=(fmt>>>7)&1;o[7][8]=(fmt>>>6)&1;for(let i=9;i<15;i++)o[14-i][8]=(fmt>>>(14-i))&1;
+        for(let i=0;i<8;i++)o[8][n-1-i]=(fmt>>>i)&1;for(let i=0;i<7;i++)o[n-1-i][8]=(fmt>>>(14-i))&1;o[n-8][8]=1;return o;};
+      let best=null,bs=1e9;for(let m=0;m<8;m++){const ca=apply(m);let sc=0;for(let r=0;r<n-1;r++)for(let c=0;c<n-1;c++)if(ca[r][c]===ca[r][c+1]&&ca[r][c]===ca[r+1][c]&&ca[r][c]===ca[r+1][c+1])sc+=3;if(sc<bs){bs=sc;best=ca;}}
+      return{size:n,version:spec.v,matrix:best};
+    }
+
+    let cur=null;
+    const draw=(cv,qr,fg,bg)=>{const ctx=cv.getContext('2d'),q=4,t=qr.size+q*2,s=Math.floor(cv.width/t),p=Math.floor((cv.width-t*s)/2);ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle=fg;for(let r=0;r<qr.size;r++)for(let c=0;c<qr.size;c++)if(qr.matrix[r][c])ctx.fillRect(p+(c+q)*s,p+(r+q)*s,s,s);};
+    function update(){
+      const val=document.getElementById('qrInput').value.trim();
+      const meta=document.getElementById('meta');
+      if(!val){cur=null;meta.textContent='Enter a URL or text.';return;}
+      try{cur=encodeQR(val);draw(document.getElementById('canvas'),cur,document.getElementById('fg').value,document.getElementById('bg').value);meta.textContent=`QR v${cur.version} (${cur.size}×${cur.size}) · Generated 100% locally.`;}
+      catch(e){cur=null;meta.textContent=e.message;}
+    }
+    ['qrInput','fg','bg'].forEach(id=>document.getElementById(id).addEventListener('input',update));
+    document.getElementById('btnPng').addEventListener('click',()=>{if(!cur)return;const c=document.createElement('canvas');c.width=600;c.height=600;draw(c,cur,document.getElementById('fg').value,document.getElementById('bg').value);c.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='offline-qr.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);});});
+    document.getElementById('btnSvg').addEventListener('click',()=>{if(!cur)return;const fg=document.getElementById('fg').value,bg=document.getElementById('bg').value,t=cur.size+8,rs=[];for(let r=0;r<cur.size;r++)for(let c=0;c<cur.size;c++)if(cur.matrix[r][c])rs.push(`<rect x="${c+4}" y="${r+4}" width="1" height="1"/>`);const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" width="512" height="512"><rect width="${t}" height="${t}" fill="${bg}"/><g fill="${fg}">${rs.join('')}</g></svg>`;const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=u;a.download='offline-qr.svg';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);});
+    update();
+  </script>
+</body>
+</html>

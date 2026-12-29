@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local JSON Formatter &amp; JSON to CSV / TypeScript / YAML Converter</title>
+  <meta name="description" content="Format, validate, and convert nested JSON into Excel-ready CSV, TypeScript interfaces, or YAML 100% locally in your browser. Zero uploads, privacy-safe developer tool.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/json-to-csv.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local JSON to CSV & TypeScript Converter",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% local JSON formatter, validator, and JSON to CSV, TypeScript, and YAML converter."
+  }
+  </script>
+  <style>
+    :root { --bg: #F3F8FC; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #D7E4EE; --accent: #0284C7; --accent-hover: #0369A1; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 18px; font-size: 14px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 66ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 310px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="srt-to-text.html">SRT Cleaner</a>
+        <a href="qr-generator.html">Offline QR</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local JSON Formatter &amp; CSV / TypeScript Converter</h1>
+    <p class="lead">Keep private API payloads on your own machine. Format JSON, auto-flatten nested objects into Excel CSV, or infer TypeScript interfaces locally.</p>
+
+    <div class="card">
+      <div class="controls">
+        <button type="button" class="btn primary" data-act="csv">JSON → CSV</button>
+        <button type="button" class="btn" data-act="ts">JSON → TypeScript</button>
+        <button type="button" class="btn" data-act="pretty">Format JSON</button>
+        <button type="button" class="btn" data-act="minify">Minify JSON</button>
+        <button type="button" id="btnCopy" class="btn">Copy Output</button>
+        <button type="button" id="btnDl" class="btn">Download File</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="inJson" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Input JSON</label>
+          <textarea id="inJson" spellcheck="false">[
+  { "id": 1, "name": "ClipClean", "price": 4.99, "meta": { "offline": true, "store": "Edge" } },
+  { "id": 2, "name": "JsonLens", "price": 4.99, "meta": { "offline": true, "store": "Edge" } }
+]</textarea>
+        </div>
+        <div>
+          <label for="outText" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Converted Output</label>
+          <textarea id="outText" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div id="status" class="status">100% browser-local processing · Zero data uploads.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Inspect JSON directly from any browser tab + Local Structural Diff</h2>
+        <p>Install our <strong>JsonLens Browser Extension</strong> for Microsoft Edge &amp; Chrome — grab JSON/JSON-LD from tabs, explore collapsible trees, and run local JSON diffs.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50" target="_blank" rel="noopener noreferrer">Get JsonLens Pro ($2.50 w/ LAUNCH50)</a>
+    </section>
+  </main>
+
+  <script>
+    let mode = 'csv';
+    const inEl = document.getElementById('inJson');
+    const outEl = document.getElementById('outText');
+    const stEl = document.getElementById('status');
+
+    function flatten(obj, pre = '', out = {}) {
+      if (obj === null || typeof obj !== 'object') { out[pre || 'value'] = obj; return out; }
+      if (Array.isArray(obj)) {
+        if (obj.every(v => v === null || typeof v !== 'object')) out[pre || 'value'] = obj.join('; ');
+        else obj.forEach((it, i) => flatten(it, pre ? `${pre}[${i}]` : `[${i}]`, out));
+        return out;
+      }
+      for (const [k, v] of Object.entries(obj)) {
+        const nk = pre ? `${pre}.${k}` : k;
+        if (v !== null && typeof v === 'object') flatten(v, nk, out);
+        else out[nk] = v;
+      }
+      return out;
+    }
+
+    function toCsv(parsed) {
+      const rows = (Array.isArray(parsed) ? parsed : [parsed]).map(r => flatten(r));
+      const headers = [...new Set(rows.flatMap(r => Object.keys(r)))];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      return [headers.map(esc).join(','), ...rows.map(r => headers.map(h => esc(r[h])).join(','))].join('\r\n');
+    }
+
+    function toTs(parsed) {
+      const defs = new Map();
+      const pascal = s => String(s || 'Root').replace(/[^a-zA-Z0-9]+(.)/g, (_, c) => c.toUpperCase()).replace(/[^a-zA-Z0-9]/g, '').replace(/^./, c => c.toUpperCase()) || 'Root';
+      function infer(v, hint) {
+        if (v === null) return 'null';
+        if (Array.isArray(v)) {
+          if (!v.length) return 'unknown[]';
+          const ts = [...new Set(v.map(it => infer(it, hint + 'Item')))];
+          return ts.length === 1 ? `${ts[0]}[]` : `(${ts.join(' | ')})[]`;
+        }
+        if (typeof v === 'object') {
+          const name = pascal(hint);
+          const lines = Object.entries(v).map(([k, val]) => `  ${/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k) ? k : JSON.stringify(k)}: ${infer(val, k)};`);
+          defs.set(name, `export interface ${name} {\n${lines.join('\n')}\n}`);
+          return name;
+        }
+        return typeof v;
+      }
+      const top = infer(parsed, 'ApiPayload');
+      const res = [...defs.values()];
+      if (!defs.has(top)) res.unshift(`export type ApiPayload = ${top};`);
+      return res.join('\n\n');
+    }
+
+    function run() {
+      try {
+        const parsed = JSON.parse(inEl.value);
+        if (mode === 'csv') outEl.value = toCsv(parsed);
+        else if (mode === 'ts') outEl.value = toTs(parsed);
+        else if (mode === 'pretty') outEl.value = JSON.stringify(parsed, null, 2);
+        else outEl.value = JSON.stringify(parsed);
+        stEl.textContent = `Valid JSON · Converted to ${mode.toUpperCase()} locally.`;
+      } catch (e) {
+        outEl.value = '';
+        stEl.textContent = `JSON error: ${e.message}`;
+      }
+    }
+
+    document.querySelectorAll('[data-act]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.act;
+        document.querySelectorAll('[data-act]').forEach(b => b.classList.toggle('primary', b === btn));
+        run();
+      });
+    });
+    inEl.addEventListener('input', run);
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outEl.value) return;
+      await navigator.clipboard.writeText(outEl.value);
+      stEl.textContent = 'Copied output to clipboard.';
+    });
+    document.getElementById('btnDl').addEventListener('click', () => {
+      if (!outEl.value) return;
+      const ext = mode === 'csv' ? 'csv' : mode === 'ts' ? 'ts' : 'json';
+      const prefix = mode === 'csv' ? '\uFEFF' : '';
+      const u = URL.createObjectURL(new Blob([prefix + outEl.value], { type: 'text/plain;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = `converted.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+    run();
+  </script>
+</body>
+</html>
