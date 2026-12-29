@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Offline HTML &amp; Rich Text to Markdown Converter (Obsidian Ready)</title>
+  <meta name="description" content="Convert raw HTML or pasted webpage rich text into clean Markdown with headings, tables, code blocks, and optional Obsidian YAML frontmatter 100% locally in your browser.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/html-to-markdown.html">
+  <meta property="og:title" content="Free Offline HTML to Clean Markdown Converter">
+  <meta property="og:description" content="Paste rich text or raw HTML and convert to clean Markdown locally with zero uploads.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Offline HTML to Markdown Converter",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% client-side HTML and rich text to clean Markdown converter with table support and Obsidian YAML frontmatter."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does this HTML to Markdown converter upload my text?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. All HTML parsing uses your browser's built-in DOMParser completely offline. Nothing ever leaves your device." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I paste formatted webpage content directly without viewing HTML source?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Paste directly into the Rich Paste box and the tool captures the clipboard HTML and converts it to Markdown instantly." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg: #F6F8F7; --surface: #FFFFFF; --text: #0F1F1C; --muted: #4D625E; --border: #D5E2DE; --accent: #0F766E; --accent-hover: #0B5D56; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .rich-box { width: 100%; min-height: 64px; padding: 10px 12px; border-radius: 10px; border: 1.5px dashed var(--accent); background: #F0FAF8; font-size: 13.5px; color: var(--muted); margin-bottom: 12px; outline: none; }
+    .rich-box:focus { background: #FFFFFF; color: var(--text); }
+    textarea { width: 100%; min-height: 300px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    .cta-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="ai-chat-to-markdown.html">AI Chat Cleaner</a>
+        <a href="markdown-table-to-csv.html">Table to CSV</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="qr-generator.html">Offline QR</a>
+        <a href="../#extensions">Edge Extensions</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Offline HTML &amp; Rich Text to Markdown Converter</h1>
+    <p class="lead">Paste formatted text from any webpage or drop raw HTML source to produce clean, structured Markdown for Obsidian, Notion, or GitHub — 100% locally in your browser.</p>
+
+    <div class="card">
+      <div id="richPaste" class="rich-box" contenteditable="true" aria-label="Paste formatted rich text here">Tip: Click here and press Ctrl+V / Cmd+V to paste formatted text directly from any webpage, Google Docs, or Notion...</div>
+      <div class="controls">
+        <label class="chk"><input type="checkbox" id="optYaml"> Add Obsidian YAML frontmatter</label>
+        <label class="chk"><input type="checkbox" id="optStripLinks"> Strip hyperlinks</label>
+        <button type="button" id="btnCopy" class="btn primary">Copy Markdown</button>
+        <button type="button" id="btnDl" class="btn">Download .md</button>
+        <button type="button" id="btnClear" class="btn">Clear</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="inHtml" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Raw HTML Input</label>
+          <textarea id="inHtml" spellcheck="false"><article>
+  <h1>Why Local-First Notes Win</h1>
+  <p>Keeping <strong>HTML to Markdown</strong> conversion in the browser protects <em>private drafts</em> and works offline.</p>
+  <ul>
+    <li>Preserves headings, lists, and <code>inline code</code></li>
+    <li>Converts HTML tables into clean pipe syntax</li>
+  </ul>
+  <table>
+    <thead><tr><th>Tool</th><th>Mode</th><th>Privacy</th></tr></thead>
+    <tbody><tr><td>ClipClean</td><td>Edge Extension</td><td>100% Local</td></tr></tbody>
+  </table>
+  <blockquote><p>Own your notes in plain Markdown files.</p></blockquote>
+</article></textarea>
+        </div>
+        <div>
+          <label for="outMd" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Clean Markdown Output</label>
+          <textarea id="outMd" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div id="status" class="status">100% browser-local conversion · Zero server calls.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Clip any webpage to Markdown in 1 click from your browser toolbar</h2>
+        <p>Install <strong>ClipClean</strong> free from the official Microsoft Edge Add-ons store — clips full articles, right-click selections, and exports HTML tables to Excel UTF-8 CSV locally.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk" target="_blank" rel="noopener noreferrer">Install ClipClean Free on Edge</a>
+        <a class="btn" href="https://1236493566956.gumroad.com/l/ndthpx/LAUNCH50" target="_blank" rel="noopener noreferrer">Pro Key ($2.50)</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const inEl = document.getElementById('inHtml');
+    const outEl = document.getElementById('outMd');
+    const stEl = document.getElementById('status');
+    const richEl = document.getElementById('richPaste');
+    const optYaml = document.getElementById('optYaml');
+    const optStripLinks = document.getElementById('optStripLinks');
+
+    function tableToMd(table) {
+      const rows = [...table.querySelectorAll('tr')].map(tr =>
+        [...tr.children].map(td => td.textContent.replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|'))
+      ).filter(r => r.length);
+      if (!rows.length) return '';
+      const cols = Math.max(...rows.map(r => r.length));
+      const pad = r => Array.from({ length: cols }, (_, i) => r[i] || '');
+      const header = pad(rows[0]);
+      const sep = header.map(() => '---');
+      const body = rows.slice(1).map(pad);
+      return '\n\n' + [header, sep, ...body].map(r => `| ${r.join(' | ')} |`).join('\n') + '\n\n';
+    }
+
+    function walk(node, depth = 0) {
+      if (node.nodeType === 3) return node.nodeValue.replace(/\s+/g, ' ');
+      if (node.nodeType !== 1) return '';
+      const tag = node.tagName.toLowerCase();
+      if (['script', 'style', 'noscript', 'svg', 'iframe'].includes(tag)) return '';
+      const inner = () => [...node.childNodes].map(c => walk(c, depth)).join('');
+      if (/^h[1-6]$/.test(tag)) return `\n\n${'#'.repeat(Number(tag[1]))} ${inner().trim()}\n\n`;
+      if (tag === 'p') return `\n\n${inner().trim()}\n\n`;
+      if (tag === 'br') return '  \n';
+      if (tag === 'hr') return '\n\n---\n\n';
+      if (tag === 'strong' || tag === 'b') { const t = inner().trim(); return t ? `**${t}**` : ''; }
+      if (tag === 'em' || tag === 'i') { const t = inner().trim(); return t ? `*${t}*` : ''; }
+      if (tag === 'code') {
+        if (node.parentElement && node.parentElement.tagName.toLowerCase() === 'pre') return node.textContent;
+        return `\`${node.textContent.replace(/`/g, '\\`')}\``;
+      }
+      if (tag === 'pre') return `\n\n\`\`\`\n${node.textContent.replace(/\n+$/, '')}\n\`\`\`\n\n`;
+      if (tag === 'a') {
+        const txt = inner().trim();
+        const href = node.getAttribute('href') || '';
+        if (!txt) return '';
+        return (optStripLinks.checked || !href) ? txt : `[${txt}](${href})`;
+      }
+      if (tag === 'img') {
+        const src = node.getAttribute('src') || '';
+        const alt = (node.getAttribute('alt') || 'image').trim();
+        return src ? `![${alt}](${src})` : '';
+      }
+      if (tag === 'blockquote') {
+        const txt = inner().trim().split('\n').map(l => `> ${l}`).join('\n');
+        return `\n\n${txt}\n\n`;
+      }
+      if (tag === 'ul') {
+        const items = [...node.children].filter(c => c.tagName.toLowerCase() === 'li')
+          .map(li => `${'  '.repeat(depth)}- ${[...li.childNodes].map(c => walk(c, depth + 1)).join('').trim()}`);
+        return `\n\n${items.join('\n')}\n\n`;
+      }
+      if (tag === 'ol') {
+        const items = [...node.children].filter(c => c.tagName.toLowerCase() === 'li')
+          .map((li, i) => `${'  '.repeat(depth)}${i + 1}. ${[...li.childNodes].map(c => walk(c, depth + 1)).join('').trim()}`);
+        return `\n\n${items.join('\n')}\n\n`;
+      }
+      if (tag === 'table') return tableToMd(node);
+      return inner();
+    }
+
+    function convert() {
+      const doc = new DOMParser().parseFromString(inEl.value, 'text/html');
+      let md = walk(doc.body).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      if (optYaml.checked && md) {
+        const firstH1 = doc.querySelector('h1');
+        const title = (firstH1 ? firstH1.textContent.trim() : 'Clipped Note').replace(/"/g, '\\"');
+        const today = new Date().toISOString().slice(0, 10);
+        md = `---\ntitle: "${title}"\nclipped: ${today}\ntags: [clippings]\n---\n\n${md}`;
+      }
+      outEl.value = md;
+      stEl.textContent = `Converted ${md.length.toLocaleString()} chars locally.`;
+    }
+
+    richEl.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const html = e.clipboardData.getData('text/html') || `<p>${e.clipboardData.getData('text/plain').replace(/\n/g, '<br>')}</p>`;
+      inEl.value = html;
+      richEl.textContent = 'Pasted formatted HTML successfully! Edit below or copy the Markdown on the right.';
+      convert();
+    });
+
+    inEl.addEventListener('input', convert);
+    optYaml.addEventListener('change', convert);
+    optStripLinks.addEventListener('change', convert);
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outEl.value) return;
+      await navigator.clipboard.writeText(outEl.value);
+      stEl.textContent = 'Copied Markdown to clipboard.';
+    });
+    document.getElementById('btnDl').addEventListener('click', () => {
+      if (!outEl.value) return;
+      const u = URL.createObjectURL(new Blob([outEl.value], { type: 'text/markdown;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = u; a.download = 'converted.md'; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+    document.getElementById('btnClear').addEventListener('click', () => { inEl.value = ''; convert(); });
+    convert();
+  </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local Image &amp; CSS Color Palette Extractor (CSS Variables &amp; Tailwind)</title>
+  <meta name="description" content="Extract dominant HEX color palettes from any local image or CSS snippet and export CSS :root variables, Tailwind config, or JSON design tokens 100% offline.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/css-palette-extractor.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local Color Palette & CSS Token Extractor",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Extract HEX color palettes from images or CSS snippets and generate CSS variables, Tailwind config, and JSON tokens locally."
+  }
+  </script>
+  <style>
+    :root { --bg: #FAF7F5; --surface: #FFFFFF; --text: #1A1615; --muted: #5C534E; --border: #E5DCD6; --accent: #C2410C; --accent-hover: #9A3412; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .top-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .drop { border: 1.5px dashed var(--accent); border-radius: 12px; padding: 22px; text-align: center; background: #FFF7ED; cursor: pointer; }
+    .drop img { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 10px; display: none; }
+    textarea { width: 100%; min-height: 170px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin: 16px 0; }
+    .sw { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; background: #FFF; transition: transform .12s; }
+    .sw:hover { transform: translateY(-2px); }
+    .sw-color { height: 64px; }
+    .sw-meta { padding: 8px; font-size: 12px; font-family: ui-monospace, Consolas, monospace; text-align: center; font-weight: 700; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .status { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .top-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="html-to-markdown.html">HTML to Markdown</a>
+        <a href="qr-generator.html">Offline QR</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="../#assetsnap">AssetSnap Extension</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local Image &amp; CSS Color Palette Extractor</h1>
+    <p class="lead">Drop any local image or paste CSS code to extract dominant HEX swatches and export ready-to-use CSS variables, Tailwind theme colors, or JSON design tokens — zero uploads.</p>
+
+    <div class="card">
+      <div class="top-grid">
+        <label class="drop" for="imgInput">
+          <strong>Drop or Click to Choose a Local Image</strong>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">PNG, JPG, WebP · Processed locally on HTML5 Canvas</div>
+          <input type="file" id="imgInput" accept="image/*" style="display:none;">
+          <img id="previewImg" alt="Uploaded preview">
+        </label>
+        <div>
+          <label for="inCss" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Or Paste CSS / HEX Colors</label>
+          <textarea id="inCss" spellcheck="false">/* Paste any CSS snippet or HEX list */
+:root {
+  --brand: #0F766E;
+  --accent: #F59E0B;
+  --ink: #0F172A;
+  --surface: #F8FAFC;
+  --coral: #E11D48;
+  --indigo: #4F46E5;
+}</textarea>
+        </div>
+      </div>
+
+      <div class="swatches" id="swatchGrid"></div>
+
+      <div class="controls">
+        <button type="button" class="btn primary" data-fmt="css">CSS :root Variables</button>
+        <button type="button" class="btn" data-fmt="tailwind">Tailwind Config</button>
+        <button type="button" class="btn" data-fmt="json">JSON Tokens</button>
+        <button type="button" id="btnCopy" class="btn">Copy Code</button>
+      </div>
+      <textarea id="outCode" readonly spellcheck="false" style="min-height:160px;"></textarea>
+      <div id="status" class="status">Click any swatch to copy its HEX code · 100% offline.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Extract colors, fonts, HD images &amp; inline SVGs from any live webpage</h2>
+        <p>Get <strong>AssetSnap</strong> for Microsoft Edge &amp; Chrome — inspect any site's palette and typography in 1 click, and batch-download all images &amp; SVGs as a local ZIP.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/ttytd/LAUNCH50" target="_blank" rel="noopener noreferrer">Get AssetSnap Pro ($2.50 w/ LAUNCH50)</a>
+    </section>
+  </main>
+
+  <script>
+    let colors = [];
+    let fmt = 'css';
+    const cssEl = document.getElementById('inCss');
+    const gridEl = document.getElementById('swatchGrid');
+    const outEl = document.getElementById('outCode');
+    const stEl = document.getElementById('status');
+    const prevImg = document.getElementById('previewImg');
+
+    const toHex = (r, g, b) => '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+
+    function extractFromCss() {
+      const found = [...cssEl.value.matchAll(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)].map(m => {
+        const h = m[0].toUpperCase();
+        return h.length === 4 ? '#' + h[1]+h[1]+h[2]+h[2]+h[3]+h[3] : h;
+      });
+      colors = [...new Set(found)].slice(0, 12);
+      render();
+    }
+
+    function extractFromImage(img) {
+      const c = document.createElement('canvas');
+      const scale = Math.min(1, 120 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      const buckets = new Map();
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 128) continue;
+        const r = Math.round(data[i] / 24) * 24;
+        const g = Math.round(data[i + 1] / 24) * 24;
+        const b = Math.round(data[i + 2] / 24) * 24;
+        const k = `${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)}`;
+        buckets.set(k, (buckets.get(k) || 0) + 1);
+      }
+      const sorted = [...buckets.entries()].sort((a, b) => b[1] - a[1]);
+      const picked = [];
+      for (const [k] of sorted) {
+        const [r, g, b] = k.split(',').map(Number);
+        if (picked.every(p => Math.hypot(p[0]-r, p[1]-g, p[2]-b) > 48)) {
+          picked.push([r, g, b]);
+          if (picked.length >= 8) break;
+        }
+      }
+      colors = picked.map(([r, g, b]) => toHex(r, g, b));
+      stEl.textContent = `Extracted ${colors.length} dominant colors locally from image.`;
+      render();
+    }
+
+    function render() {
+      gridEl.innerHTML = '';
+      colors.forEach(hex => {
+        const el = document.createElement('div');
+        el.className = 'sw';
+        el.innerHTML = `<div class="sw-color" style="background:${hex}"></div><div class="sw-meta">${hex}</div>`;
+        el.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(hex);
+          stEl.textContent = `Copied ${hex} to clipboard.`;
+        });
+        gridEl.appendChild(el);
+      });
+      if (fmt === 'css') {
+        outEl.value = `:root {\n${colors.map((c, i) => `  --color-${i + 1}: ${c};`).join('\n')}\n}`;
+      } else if (fmt === 'tailwind') {
+        outEl.value = `module.exports = {\n  theme: {\n    extend: {\n      colors: {\n${colors.map((c, i) => `        palette${i + 1}: '${c}',`).join('\n')}\n      }\n    }\n  }\n};`;
+      } else {
+        outEl.value = JSON.stringify(Object.fromEntries(colors.map((c, i) => [`color-${i + 1}`, c])), null, 2);
+      }
+    }
+
+    document.getElementById('imgInput').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      prevImg.onload = () => { prevImg.style.display = 'inline-block'; extractFromImage(prevImg); URL.revokeObjectURL(url); };
+      prevImg.src = url;
+    });
+
+    cssEl.addEventListener('input', extractFromCss);
+    document.querySelectorAll('[data-fmt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fmt = btn.dataset.fmt;
+        document.querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('primary', b === btn));
+        render();
+      });
+    });
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(outEl.value);
+      stEl.textContent = `Copied ${fmt.toUpperCase()} tokens to clipboard.`;
+    });
+    extractFromCss();
+  </script>
+</body>
+</html>

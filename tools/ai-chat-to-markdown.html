@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free AI Chat to Clean Markdown &amp; Print PDF Formatter (ChatGPT, Gemini, Claude, DeepSeek)</title>
+  <meta name="description" content="Clean copied ChatGPT, Google Gemini, Claude, and DeepSeek conversations into tidy Markdown, Obsidian notes, or clean light-mode print PDFs 100% locally in your browser.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/ai-chat-to-markdown.html">
+  <meta property="og:title" content="Free AI Chat to Markdown &amp; PDF Cleaner">
+  <meta property="og:description" content="Strip UI clutter from copied AI chats and export clean Markdown or print-ready PDF offline.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free AI Chat to Markdown & PDF Formatter",
+    "applicationCategory": "ProductivityApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Clean pasted ChatGPT, Gemini, Claude, and DeepSeek transcripts into structured Markdown or print-ready light PDF completely offline."
+  }
+  </script>
+  <style>
+    :root { --bg: #F5F7FB; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #D8E2EE; --accent: #2563EB; --accent-hover: #1D4ED8; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 320px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    .cta-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="html-to-markdown.html">HTML to Markdown</a>
+        <a href="srt-to-text.html">SRT Cleaner</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="../#chatexport">ChatExport Extension</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free AI Chat to Clean Markdown &amp; Print PDF Formatter</h1>
+    <p class="lead">Remove UI clutter ("Copy code", "Edit", "Regenerate", "Share") from copied ChatGPT, Gemini, Claude, or DeepSeek chats and turn them into tidy Markdown or light-mode printable PDFs offline.</p>
+
+    <div class="card">
+      <div class="controls">
+        <label class="chk"><input type="checkbox" id="optStripNoise" checked> Remove UI buttons ("Copy code", "Regenerate")</label>
+        <label class="chk"><input type="checkbox" id="optYaml" checked> Obsidian YAML header</label>
+        <button type="button" id="btnCopy" class="btn primary">Copy Markdown</button>
+        <button type="button" id="btnDl" class="btn">Download .md</button>
+        <button type="button" id="btnPrint" class="btn">Print / Save Light PDF</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="inChat" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Paste Raw Copied AI Conversation</label>
+          <textarea id="inChat" spellcheck="false">You said:
+How do I write a clean debounce function in JavaScript without libraries?
+
+ChatGPT said:
+Here is a minimal, zero-dependency debounce helper:
+Copy code
+function debounce(fn, delay = 200) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+Regenerate
+Share
+
+You said:
+Can I add an immediate cancel method?
+
+ChatGPT said:
+Yes, attach a cancel method right onto the returned function so React or vanilla listeners can clean up cleanly.
+Copy code</textarea>
+        </div>
+        <div>
+          <label for="outMd" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Clean Markdown Output</label>
+          <textarea id="outMd" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div id="status" class="status">100% browser-local processing · Private prompts stay on your machine.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Export full ChatGPT, Gemini, Claude &amp; DeepSeek chats in 1 click</h2>
+        <p>Skip manual copy-paste. Install <strong>ChatExport</strong> free from the Microsoft Edge Add-ons store to export entire multi-turn AI chats with intact code blocks, tables, and clean light PDF.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/lnnojkjpbbcmigcoepmfpiikdnoocaee" target="_blank" rel="noopener noreferrer">Install ChatExport Free on Edge</a>
+        <a class="btn" href="https://1236493566956.gumroad.com/l/opspn/LAUNCH50" target="_blank" rel="noopener noreferrer">Pro Key ($2.50)</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const inEl = document.getElementById('inChat');
+    const outEl = document.getElementById('outMd');
+    const stEl = document.getElementById('status');
+    const optNoise = document.getElementById('optStripNoise');
+    const optYaml = document.getElementById('optYaml');
+
+    const NOISE_RE = /^(copy code|copy|edit|regenerate|share|good response|bad response|read aloud|modify response|retry|thought for \d+ seconds?)$/i;
+    const USER_RE = /^(you said:|user:|human:|me:)\s*$/i;
+    const AI_RE = /^(chatgpt said:|gemini said:|claude:|deepseek:|assistant:|perplexity:)\s*$/i;
+
+    function formatChat() {
+      const lines = inEl.value.replace(/\r\n?/g, '\n').split('\n');
+      const out = [];
+      let turns = 0;
+      for (const raw of lines) {
+        const t = raw.trim();
+        if (optNoise.checked && NOISE_RE.test(t)) continue;
+        if (USER_RE.test(t)) {
+          turns++;
+          out.push('\n## User\n');
+          continue;
+        }
+        if (AI_RE.test(t)) {
+          turns++;
+          out.push('\n## Assistant\n');
+          continue;
+        }
+        out.push(raw);
+      }
+      let md = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      if (optYaml.checked && md) {
+        const today = new Date().toISOString().slice(0, 10);
+        md = `---\ntitle: "AI Chat Export"\nexported: ${today}\ntags: [ai-chat, notes]\n---\n\n# AI Conversation Notes\n\n${md}`;
+      }
+      outEl.value = md;
+      stEl.textContent = `Cleaned ${turns || 1} detected turn(s) · ${md.length.toLocaleString()} chars locally.`;
+    }
+
+    function openPrintView() {
+      const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      const htmlBody = outEl.value.split('\n').map(line => {
+        if (line.startsWith('# ')) return `<h1>${esc(line.slice(2))}</h1>`;
+        if (line.startsWith('## ')) return `<h2>${esc(line.slice(3))}</h2>`;
+        if (!line.trim()) return '';
+        return `<p>${esc(line)}</p>`;
+      }).join('\n');
+      const w = window.open('', '_blank');
+      if (!w) { stEl.textContent = 'Please allow pop-ups to open the clean Print / Save PDF view.'; return; }
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>AI Chat Print Export</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:760px;margin:36px auto;padding:0 24px;color:#111827;line-height:1.65;}h1{font-size:24px;border-bottom:2px solid #E5E7EB;padding-bottom:8px;}h2{font-size:17px;color:#1D4ED8;margin-top:24px;border-left:4px solid #2563EB;padding-left:10px;}p{margin:8px 0;white-space:pre-wrap;}</style></head><body>${htmlBody}<script>window.onload=()=>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
+    inEl.addEventListener('input', formatChat);
+    optNoise.addEventListener('change', formatChat);
+    optYaml.addEventListener('change', formatChat);
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outEl.value) return;
+      await navigator.clipboard.writeText(outEl.value);
+      stEl.textContent = 'Copied cleaned Markdown to clipboard.';
+    });
+    document.getElementById('btnDl').addEventListener('click', () => {
+      if (!outEl.value) return;
+      const u = URL.createObjectURL(new Blob([outEl.value], { type: 'text/markdown;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = u; a.download = 'ai-chat-notes.md'; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+    document.getElementById('btnPrint').addEventListener('click', openPrintView);
+    formatChat();
+  </script>
+</body>
+</html>

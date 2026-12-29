@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local Structural JSON Diff &amp; JSON to YAML Converter (Zero Uploads)</title>
+  <meta name="description" content="Compare two JSON objects structurally regardless of key order with exact JSONPath diffs (+, -, ~) and convert JSON to clean YAML 100% locally in your browser.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/json-diff-yaml.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local Structural JSON Diff & YAML Converter",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Compare two JSON payloads structurally by JSONPath and convert JSON to YAML completely offline."
+  }
+  </script>
+  <style>
+    :root { --bg: #F3F8FC; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #D7E4EE; --accent: #0284C7; --accent-hover: #0369A1; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    textarea { width: 100%; min-height: 220px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .diff-list { display: grid; gap: 8px; max-height: 300px; overflow: auto; }
+    .diff-row { padding: 9px 12px; border-radius: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; border: 1px solid var(--border); }
+    .diff-added { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .diff-removed { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+    .diff-changed { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="json-to-csv.html">JSON to CSV/TS</a>
+        <a href="url-email-extractor.html">URL Extractor</a>
+        <a href="html-to-markdown.html">HTML to Markdown</a>
+        <a href="../#jsonlens">JsonLens Extension</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local Structural JSON Diff &amp; JSON to YAML Converter</h1>
+    <p class="lead">Compare staging vs. production API responses without leaking sensitive payloads to cloud websites. Ignores key ordering and reports exact JSONPaths, plus instant JSON → YAML export.</p>
+
+    <div class="card">
+      <div class="controls">
+        <button type="button" id="btnDiff" class="btn primary">Run Structural Diff</button>
+        <button type="button" id="btnYamlA" class="btn">Convert JSON A → YAML</button>
+        <button type="button" id="btnCopy" class="btn">Copy Report / YAML</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="jsonA" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">JSON A (Before / Source)</label>
+          <textarea id="jsonA" spellcheck="false">{
+  "service": "billing-api",
+  "version": "1.4.0",
+  "limits": { "rpm": 120, "timeoutMs": 5000 },
+  "features": ["csv", "diff"]
+}</textarea>
+        </div>
+        <div>
+          <label for="jsonB" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">JSON B (After / Target)</label>
+          <textarea id="jsonB" spellcheck="false">{
+  "version": "1.5.0",
+  "service": "billing-api",
+  "limits": { "rpm": 300, "burst": 50 },
+  "features": ["csv", "diff", "yaml"]
+}</textarea>
+        </div>
+      </div>
+
+      <div id="diffOut" class="diff-list"></div>
+      <textarea id="yamlOut" readonly spellcheck="false" style="display:none;margin-top:12px;min-height:190px;"></textarea>
+      <div id="status" class="status">100% browser-local diff engine · Zero data leaves your machine.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Want interactive JSON trees, Diff, CSV, TypeScript &amp; YAML in 1 browser popup?</h2>
+        <p>Get <strong>JsonLens Pro</strong> for Edge &amp; Chrome — inspect live API tabs and convert payloads offline forever with a one-time license key.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50" target="_blank" rel="noopener noreferrer">Get JsonLens Pro ($2.50 w/ LAUNCH50)</a>
+    </section>
+  </main>
+
+  <script>
+    const elA = document.getElementById('jsonA');
+    const elB = document.getElementById('jsonB');
+    const diffOut = document.getElementById('diffOut');
+    const yamlOut = document.getElementById('yamlOut');
+    const stEl = document.getElementById('status');
+    let lastText = '';
+
+    function diffJson(a, b, path = '$', out = []) {
+      if (a === b) return out;
+      const tA = a === null ? 'null' : Array.isArray(a) ? 'array' : typeof a;
+      const tB = b === null ? 'null' : Array.isArray(b) ? 'array' : typeof b;
+      if (tA !== tB) { out.push({ kind: 'changed', path, before: a, after: b }); return out; }
+      if (tA === 'array') {
+        const m = Math.max(a.length, b.length);
+        for (let i = 0; i < m; i++) {
+          const p = `${path}[${i}]`;
+          if (i >= a.length) out.push({ kind: 'added', path: p, after: b[i] });
+          else if (i >= b.length) out.push({ kind: 'removed', path: p, before: a[i] });
+          else diffJson(a[i], b[i], p, out);
+        }
+        return out;
+      }
+      if (tA === 'object') {
+        const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+        for (const k of keys) {
+          const p = `${path}.${k}`;
+          if (!(k in a)) out.push({ kind: 'added', path: p, after: b[k] });
+          else if (!(k in b)) out.push({ kind: 'removed', path: p, before: a[k] });
+          else diffJson(a[k], b[k], p, out);
+        }
+        return out;
+      }
+      out.push({ kind: 'changed', path, before: a, after: b });
+      return out;
+    }
+
+    function toYaml(v, indent = 0) {
+      const pad = '  '.repeat(indent);
+      if (v === null) return 'null';
+      if (typeof v !== 'object') return typeof v === 'string' ? (/[:#\n"']|^$|^\s|\s$/.test(v) ? JSON.stringify(v) : v) : String(v);
+      if (Array.isArray(v)) {
+        if (!v.length) return '[]';
+        return v.map(it => typeof it === 'object' && it !== null ? `${pad}-\n${toYaml(it, indent + 2)}` : `${pad}- ${toYaml(it, 0)}`).join('\n');
+      }
+      const ents = Object.entries(v);
+      if (!ents.length) return '{}';
+      return ents.map(([k, val]) => typeof val === 'object' && val !== null
+        ? `${pad}${k}:\n${toYaml(val, indent + 1)}`
+        : `${pad}${k}: ${toYaml(val, 0)}`).join('\n');
+    }
+
+    function runDiff() {
+      yamlOut.style.display = 'none';
+      diffOut.style.display = 'grid';
+      try {
+        const a = JSON.parse(elA.value);
+        const b = JSON.parse(elB.value);
+        const diffs = diffJson(a, b);
+        diffOut.innerHTML = '';
+        if (!diffs.length) {
+          diffOut.innerHTML = '<div class="diff-row diff-added">No structural differences found — JSON A and JSON B are identical.</div>';
+          lastText = 'No differences found.';
+        } else {
+          const lines = [];
+          for (const d of diffs) {
+            const row = document.createElement('div');
+            row.className = `diff-row diff-${d.kind}`;
+            const txt = d.kind === 'added' ? `+ ${d.path}: ${JSON.stringify(d.after)}`
+              : d.kind === 'removed' ? `- ${d.path}: ${JSON.stringify(d.before)}`
+              : `~ ${d.path}: ${JSON.stringify(d.before)}  →  ${JSON.stringify(d.after)}`;
+            row.textContent = txt;
+            lines.push(txt);
+            diffOut.appendChild(row);
+          }
+          lastText = lines.join('\n');
+        }
+        stEl.textContent = `Found ${diffs.length} structural difference(s) locally.`;
+      } catch (e) {
+        diffOut.innerHTML = `<div class="diff-row diff-removed">JSON parse error: ${e.message}</div>`;
+        stEl.textContent = 'Fix JSON syntax to compute diff.';
+      }
+    }
+
+    function runYaml() {
+      try {
+        const a = JSON.parse(elA.value);
+        diffOut.style.display = 'none';
+        yamlOut.style.display = 'block';
+        yamlOut.value = toYaml(a);
+        lastText = yamlOut.value;
+        stEl.textContent = 'Converted JSON A to YAML locally.';
+      } catch (e) {
+        stEl.textContent = `JSON A parse error: ${e.message}`;
+      }
+    }
+
+    document.getElementById('btnDiff').addEventListener('click', () => {
+      document.getElementById('btnDiff').classList.add('primary');
+      document.getElementById('btnYamlA').classList.remove('primary');
+      runDiff();
+    });
+    document.getElementById('btnYamlA').addEventListener('click', () => {
+      document.getElementById('btnYamlA').classList.add('primary');
+      document.getElementById('btnDiff').classList.remove('primary');
+      runYaml();
+    });
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!lastText) return;
+      await navigator.clipboard.writeText(lastText);
+      stEl.textContent = 'Copied output to clipboard.';
+    });
+    elA.addEventListener('input', runDiff);
+    elB.addEventListener('input', runDiff);
+    runDiff();
+  </script>
+</body>
+</html>

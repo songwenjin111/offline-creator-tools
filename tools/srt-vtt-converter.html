@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Offline SRT ↔ WebVTT Converter &amp; Subtitle Timing Shifter</title>
+  <meta name="description" content="Convert SRT subtitles to WebVTT (.vtt) or VTT to SRT and shift all subtitle timestamps forward or backward in milliseconds 100% locally in your browser.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/srt-vtt-converter.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Offline SRT to VTT Converter & Subtitle Shifter",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Convert between SRT and WebVTT subtitle formats and shift subtitle timing accurately offline."
+  }
+  </script>
+  <style>
+    :root { --bg: #F6F8F7; --surface: #FFFFFF; --text: #112230; --muted: #506677; --border: #D4DEE5; --accent: #0F766E; --accent-hover: #0B5D56; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 300px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    input[type="number"] { width: 110px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); font: inherit; font-size: 13.5px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="srt-to-text.html">SRT to Text</a>
+        <a href="ai-chat-to-markdown.html">AI Chat Cleaner</a>
+        <a href="word-counter.html">Word Counter</a>
+        <a href="../#tools">Offline Apps</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Offline SRT ↔ WebVTT Converter &amp; Timing Shifter</h1>
+    <p class="lead">Convert between SubRip (.srt) and WebVTT (.vtt) formats or resync out-of-sync captions by shifting every timestamp forward or backward in seconds — 100% locally.</p>
+
+    <div class="card">
+      <div class="controls">
+        <button type="button" class="btn primary" data-fmt="vtt">Output: WebVTT (.vtt)</button>
+        <button type="button" class="btn" data-fmt="srt">Output: SubRip (.srt)</button>
+        <label style="font-size:13.5px;color:var(--muted);font-weight:600;">Shift (sec): <input type="number" id="shiftSec" value="0" step="0.5"></label>
+        <label class="btn" style="cursor:pointer;">Load .srt / .vtt <input type="file" id="fileIn" accept=".srt,.vtt,.txt" style="display:none;"></label>
+        <button type="button" id="btnCopy" class="btn">Copy</button>
+        <button type="button" id="btnDl" class="btn">Download</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="inSub" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Input SRT or VTT</label>
+          <textarea id="inSub" spellcheck="false">1
+00:00:01,500 --> 00:00:04,200
+Welcome to Offline Creator Tools.
+
+2
+00:00:04,800 --> 00:00:08,100
+Convert SRT to WebVTT or shift timing cleanly without uploading files.</textarea>
+        </div>
+        <div>
+          <label for="outSub" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Converted Output</label>
+          <textarea id="outSub" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div id="status" class="status">100% client-side processing · Negative timestamps automatically clamped to 00:00:00.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Need bilingual subtitle merging, ASS/LRC conversion &amp; Obsidian Markdown export?</h2>
+        <p>Own <strong>Subtitle &amp; Transcript Studio</strong> — a single offline HTML app for transcripts, bilingual merging, and timestamp cleanup forever.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/bjgvpp/LAUNCH50" target="_blank" rel="noopener noreferrer">Get Full Studio ($1.50 w/ LAUNCH50)</a>
+    </section>
+  </main>
+
+  <script>
+    let targetFmt = 'vtt';
+    const inEl = document.getElementById('inSub');
+    const outEl = document.getElementById('outSub');
+    const shiftEl = document.getElementById('shiftSec');
+    const stEl = document.getElementById('status');
+
+    function toMs(h, m, s, ms) { return (((Number(h) * 60 + Number(m)) * 60) + Number(s)) * 1000 + Number(ms); }
+    function fmtTime(totalMs, sep) {
+      const clamped = Math.max(0, Math.round(totalMs));
+      const ms = clamped % 1000;
+      const totalSec = Math.floor(clamped / 1000);
+      const s = totalSec % 60;
+      const totalMin = Math.floor(totalSec / 60);
+      const m = totalMin % 60;
+      const h = Math.floor(totalMin / 60);
+      const p2 = n => String(n).padStart(2, '0');
+      return `${p2(h)}:${p2(m)}:${p2(s)}${sep}${String(ms).padStart(3, '0')}`;
+    }
+
+    function convert() {
+      const shiftMs = (parseFloat(shiftEl.value) || 0) * 1000;
+      const raw = inEl.value.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+      const blocks = raw.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
+      const sep = targetFmt === 'vtt' ? '.' : ',';
+      const cues = [];
+      const timeRe = /(?:(\d{1,2}):)?(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(?:(\d{1,2}):)?(\d{2}):(\d{2})[,.](\d{3})/;
+
+      for (const blk of blocks) {
+        if (/^WEBVTT/i.test(blk)) continue;
+        const lines = blk.split('\n');
+        const ti = lines.findIndex(l => timeRe.test(l));
+        if (ti === -1) continue;
+        const m = lines[ti].match(timeRe);
+        const start = toMs(m[1] || 0, m[2], m[3], m[4]) + shiftMs;
+        const end = toMs(m[5] || 0, m[6], m[7], m[8]) + shiftMs;
+        const text = lines.slice(ti + 1).join('\n').trim();
+        if (!text) continue;
+        cues.push({ start, end: Math.max(start + 100, end), text });
+      }
+
+      if (targetFmt === 'vtt') {
+        outEl.value = 'WEBVTT\n\n' + cues.map(c => `${fmtTime(c.start, sep)} --> ${fmtTime(c.end, sep)}\n${c.text}`).join('\n\n');
+      } else {
+        outEl.value = cues.map((c, i) => `${i + 1}\n${fmtTime(c.start, sep)} --> ${fmtTime(c.end, sep)}\n${c.text}`).join('\n\n');
+      }
+      stEl.textContent = `Processed ${cues.length} subtitle cue(s) → ${targetFmt.toUpperCase()} (shift ${shiftEl.value || 0}s).`;
+    }
+
+    document.querySelectorAll('[data-fmt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        targetFmt = btn.dataset.fmt;
+        document.querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('primary', b === btn));
+        convert();
+      });
+    });
+    inEl.addEventListener('input', convert);
+    shiftEl.addEventListener('input', convert);
+    document.getElementById('fileIn').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      inEl.value = await f.text();
+      convert();
+    });
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outEl.value) return;
+      await navigator.clipboard.writeText(outEl.value);
+      stEl.textContent = 'Copied converted subtitles.';
+    });
+    document.getElementById('btnDl').addEventListener('click', () => {
+      if (!outEl.value) return;
+      const u = URL.createObjectURL(new Blob([outEl.value], { type: 'text/plain;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = u; a.download = `subtitles.${targetFmt}`; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+    convert();
+  </script>
+</body>
+</html>

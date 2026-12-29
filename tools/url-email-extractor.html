@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Local URL, Domain &amp; Email Extractor to Excel CSV (Bulk Deduplicator)</title>
+  <meta name="description" content="Extract and deduplicate HTTP/HTTPS URLs, unique domains, and email addresses from any text, HTML, or log file and export to Excel UTF-8 CSV or Markdown locally.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/url-email-extractor.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Local URL, Domain & Email Extractor",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Bulk extract and deduplicate URLs, domains, and emails from raw text or HTML and download as Excel CSV completely offline."
+  }
+  </script>
+  <style>
+    :root { --bg: #F6F7FB; --surface: #FFFFFF; --text: #111827; --muted: #4B5563; --border: #D9DFEB; --accent: #4F46E5; --accent-hover: #4338CA; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1080px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 68ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 300px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="qr-generator.html">Offline QR</a>
+        <a href="html-to-markdown.html">HTML to Markdown</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="../#quickqr">QuickQR Extension</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Local URL, Domain &amp; Email Extractor to CSV</h1>
+    <p class="lead">Paste any webpage source, email thread, or server log to extract deduplicated URLs, root domains, or email addresses and export to Excel UTF-8 CSV or Markdown locally.</p>
+
+    <div class="card">
+      <div class="controls">
+        <button type="button" class="btn primary" data-mode="urls">Extract URLs</button>
+        <button type="button" class="btn" data-mode="domains">Unique Domains</button>
+        <button type="button" class="btn" data-mode="emails">Extract Emails</button>
+        <button type="button" class="btn" data-mode="md">Markdown List</button>
+        <button type="button" id="btnCopy" class="btn">Copy Output</button>
+        <button type="button" id="btnCsv" class="btn">Download CSV</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="inText" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Input Text / HTML / Logs</label>
+          <textarea id="inText" spellcheck="false">Check out https://songwenjin111.github.io/offline-creator-tools/ and our Edge extensions:
+https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk
+https://microsoftedge.microsoft.com/addons/detail/lnnojkjpbbcmigcoepmfpiikdnoocaee
+Duplicate link: https://songwenjin111.github.io/offline-creator-tools/
+Contact team@example.com or hello@acme.dev for demos.</textarea>
+        </div>
+        <div>
+          <label for="outText" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Extracted Results (Deduplicated)</label>
+          <textarea id="outText" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div id="status" class="status">100% browser-local parsing · Zero uploads.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Scan links &amp; emails directly from any browser tab + Batch 100-QR ZIP</h2>
+        <p>Use <strong>QuickQR</strong> for Microsoft Edge &amp; Chrome to extract active-tab links/emails to CSV and generate up to 100 offline PNG/SVG QR codes in one ZIP.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/ymlofx/LAUNCH50" target="_blank" rel="noopener noreferrer">Get QuickQR Pro ($2.50 w/ LAUNCH50)</a>
+    </section>
+  </main>
+
+  <script>
+    let mode = 'urls';
+    let lastItems = [];
+    const inEl = document.getElementById('inText');
+    const outEl = document.getElementById('outText');
+    const stEl = document.getElementById('status');
+
+    function extract() {
+      const text = inEl.value;
+      const rawUrls = (text.match(/https?:\/\/[^\s"'<>)\]]+/gi) || []).map(u => u.replace(/[.,;:!?]+$/, ''));
+      const urls = [...new Set(rawUrls)];
+      const domains = [...new Set(urls.map(u => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } }).filter(Boolean))].sort();
+      const emails = [...new Set((text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []).map(e => e.toLowerCase()))].sort();
+
+      if (mode === 'urls') { lastItems = urls; outEl.value = urls.join('\n'); }
+      else if (mode === 'domains') { lastItems = domains; outEl.value = domains.join('\n'); }
+      else if (mode === 'emails') { lastItems = emails; outEl.value = emails.join('\n'); }
+      else { lastItems = urls; outEl.value = urls.map(u => `- [${u.replace(/^https?:\/\//, '')}](${u})`).join('\n'); }
+
+      stEl.textContent = `Found ${urls.length} unique URLs · ${domains.length} domains · ${emails.length} emails locally.`;
+    }
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('primary', b === btn));
+        extract();
+      });
+    });
+    inEl.addEventListener('input', extract);
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outEl.value) return;
+      await navigator.clipboard.writeText(outEl.value);
+      stEl.textContent = 'Copied results to clipboard.';
+    });
+    document.getElementById('btnCsv').addEventListener('click', () => {
+      if (!lastItems.length) return;
+      const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [esc(mode.toUpperCase()), ...lastItems.map(esc)].join('\r\n');
+      const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = u; a.download = `extracted-${mode}.csv`; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+    extract();
+  </script>
+</body>
+</html>
