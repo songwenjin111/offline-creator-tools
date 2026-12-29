@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Markdown &amp; HTML Table to CSV Converter — Excel UTF-8 Export Locally</title>
+  <meta name="description" content="Convert Markdown pipe tables or pasted HTML tables into clean, Excel-ready UTF-8 CSV files 100% locally in your browser. Zero uploads, instant download.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/markdown-table-to-csv.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Markdown & HTML Table to CSV Converter",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% local Markdown table and HTML table to Excel UTF-8 CSV converter."
+  }
+  </script>
+  <style>
+    :root { --bg: #F7F8FA; --surface: #FFFFFF; --text: #111827; --muted: #4B5563; --border: #E5E7EB; --accent: #1D4ED8; --accent-hover: #1E40AF; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1060px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1060px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 66ch; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; min-height: 290px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="srt-to-text.html">SRT Cleaner</a>
+        <a href="qr-generator.html">Offline QR</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="markdown-table-to-csv.html">Table to CSV</a>
+        <a href="word-counter.html">Word Counter</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Markdown &amp; HTML Table to CSV Converter</h1>
+    <p class="lead">Paste any Markdown pipe table or raw HTML <code>&lt;table&gt;</code> markup to convert it into an Excel-safe UTF-8 CSV file locally in your browser.</p>
+
+    <div class="card">
+      <div class="controls">
+        <button type="button" id="btnSampleMd" class="btn">Markdown Sample</button>
+        <button type="button" id="btnSampleHtml" class="btn">HTML Table Sample</button>
+        <button type="button" id="btnCopy" class="btn primary">Copy CSV</button>
+        <button type="button" id="btnDl" class="btn">Download Excel .csv</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="inTable" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Input Markdown or HTML Table</label>
+          <textarea id="inTable" spellcheck="false">| Tool | Type | Price |
+| :--- | :--- | :--- |
+| ClipClean | Edge Extension | Free / $4.99 Pro |
+| ChatExport | Edge Extension | Free / $4.99 Pro |
+| AssetSnap | Edge Extension | Free / $4.99 Pro |</textarea>
+        </div>
+        <div>
+          <label for="outCsv" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">CSV Output (RFC 4180)</label>
+          <textarea id="outCsv" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div id="status" class="status">100% browser-local conversion · UTF-8 BOM included for Excel.</div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Export tables straight from any live webpage in 1 click</h2>
+        <p>Install our free <strong>ClipClean Browser Extension</strong> on Microsoft Edge Add-ons — clip any webpage to Markdown and batch-export HTML tables to CSV/ZIP locally.</p>
+      </div>
+      <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk" target="_blank" rel="noopener noreferrer">Install ClipClean Free on Edge</a>
+    </section>
+  </main>
+
+  <script>
+    const inEl = document.getElementById('inTable');
+    const outEl = document.getElementById('outCsv');
+    const stEl = document.getElementById('status');
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+    function parseInput(raw) {
+      const t = raw.trim();
+      if (!t) return [];
+      if (/<table[\s>]/i.test(t) || /<tr[\s>]/i.test(t)) {
+        const doc = new DOMParser().parseFromString(t, 'text/html');
+        const rows = [];
+        doc.querySelectorAll('tr').forEach((tr) => {
+          const cells = [...tr.querySelectorAll('th, td')].map((c) => c.textContent.replace(/\s+/g, ' ').trim());
+          if (cells.length) rows.push(cells);
+        });
+        return rows;
+      }
+      const rows = [];
+      for (const line of t.split(/\r?\n/)) {
+        const clean = line.trim();
+        if (!clean || !clean.includes('|')) continue;
+        if (/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(clean)) continue;
+        const trimmed = clean.replace(/^\|/, '').replace(/\|$/, '');
+        rows.push(trimmed.split('|').map((c) => c.trim()));
+      }
+      return rows;
+    }
+
+    function run() {
+      const rows = parseInput(inEl.value);
+      outEl.value = rows.map((r) => r.map(esc).join(',')).join('\r\n');
+      const cols = rows.length ? Math.max(...rows.map((r) => r.length)) : 0;
+      stEl.textContent = rows.length
+        ? `Parsed ${rows.length} rows × ${cols} columns locally.`
+        : 'Paste a Markdown table (| col |) or HTML <table> to convert.';
+    }
+
+    inEl.addEventListener('input', run);
+    document.getElementById('btnSampleMd').addEventListener('click', () => {
+      inEl.value = '| Feature | Free | Pro |\n| --- | --- | --- |\n| Markdown Clip | Yes | Yes |\n| Table to CSV | Preview | Unlimited |\n| Batch ZIP | No | Yes |';
+      run();
+    });
+    document.getElementById('btnSampleHtml').addEventListener('click', () => {
+      inEl.value = '<table>\n  <tr><th>Metric</th><th>Q1</th><th>Q2</th></tr>\n  <tr><td>Revenue</td><td>$1,200</td><td>$2,450</td></tr>\n  <tr><td>Users</td><td>340</td><td>890</td></tr>\n</table>';
+      run();
+    });
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outEl.value) return;
+      await navigator.clipboard.writeText(outEl.value);
+      stEl.textContent = 'Copied CSV to clipboard.';
+    });
+    document.getElementById('btnDl').addEventListener('click', () => {
+      if (!outEl.value) return;
+      const u = URL.createObjectURL(new Blob(['\uFEFF' + outEl.value], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = 'table-export.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+    run();
+  </script>
+</body>
+</html>

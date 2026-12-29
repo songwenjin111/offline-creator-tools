@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Offline Word Counter, CJK Counter &amp; Text Case Converter</title>
+  <meta name="description" content="Count English words, CJK characters, reading time, and speaking time locally in your browser. Convert text to Title Case, slug, camelCase, or remove duplicate lines.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/tools/word-counter.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Offline Word Counter & Text Case Converter",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% browser-local word counter, CJK character counter, reading time estimator, and text transformer."
+  }
+  </script>
+  <style>
+    :root { --bg: #F7F8FA; --surface: #FFFFFF; --text: #111827; --muted: #4B5563; --border: #E5E7EB; --accent: #0F766E; --accent-hover: #115E59; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; font-variant-numeric: tabular-nums; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1020px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 1020px; margin: 28px auto 64px; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15; }
+    .lead { margin: 0 0 20px; color: var(--muted); max-width: 66ch; }
+    .metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+    .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .metric-val { font-size: 1.5rem; font-weight: 750; color: var(--accent); line-height: 1.1; }
+    .metric-lbl { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    textarea { width: 100%; min-height: 260px; padding: 14px; border-radius: 10px; border: 1px solid var(--border); font-family: inherit; font-size: 15px; line-height: 1.65; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn.primary { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .cta { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
+    @media (max-width: 720px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../">Offline Creator Tools</a>
+      <nav class="nav-links">
+        <a href="srt-to-text.html">SRT Cleaner</a>
+        <a href="qr-generator.html">Offline QR</a>
+        <a href="json-to-csv.html">JSON to CSV</a>
+        <a href="markdown-table-to-csv.html">Table to CSV</a>
+        <a href="word-counter.html">Word Counter</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Free Offline Word Counter &amp; Text Case Converter</h1>
+    <p class="lead">Real-time English word count, CJK character count, reading time, and instant text cleanup — 100% locally in your browser.</p>
+
+    <div class="metrics">
+      <div class="metric"><div id="mWords" class="metric-val">0</div><div class="metric-lbl">Words / CJK</div></div>
+      <div class="metric"><div id="mChars" class="metric-val">0</div><div class="metric-lbl">Characters</div></div>
+      <div class="metric"><div id="mLines" class="metric-val">0</div><div class="metric-lbl">Lines</div></div>
+      <div class="metric"><div id="mRead" class="metric-val">0 min</div><div class="metric-lbl">Read Time</div></div>
+      <div class="metric"><div id="mSpeak" class="metric-val">0 min</div><div class="metric-lbl">Speak Time</div></div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <button type="button" class="btn" data-tf="title">Title Case</button>
+        <button type="button" class="btn" data-tf="upper">UPPERCASE</button>
+        <button type="button" class="btn" data-tf="lower">lowercase</button>
+        <button type="button" class="btn" data-tf="slug">url-slug</button>
+        <button type="button" class="btn" data-tf="dedupe">Remove Duplicate Lines</button>
+        <button type="button" class="btn" data-tf="trim">Trim Blank Lines</button>
+        <button type="button" id="btnCopy" class="btn primary">Copy Text</button>
+      </div>
+      <textarea id="txt" placeholder="Paste or type your draft, video script, or notes here..."></textarea>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Turn your notes into publish-ready social carousels offline</h2>
+        <p>Get <strong>Card &amp; Carousel Studio</strong> + <strong>Subtitle Studio</strong> in our 2-in-1 Offline Creator Toolkit — <strong>$3.00</strong> with code <strong>LAUNCH50</strong>.</p>
+      </div>
+      <a class="btn primary" href="https://1236493566956.gumroad.com/l/zqlrma/LAUNCH50" target="_blank" rel="noopener noreferrer">Get 2-in-1 Creator Toolkit</a>
+    </section>
+  </main>
+
+  <script>
+    const el = document.getElementById('txt');
+    function update() {
+      const s = el.value;
+      const cjk = (s.match(/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) || []).length;
+      const latin = (s.replace(/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/g, ' ').trim().match(/\S+/g) || []).length;
+      const words = cjk + latin;
+      const lines = s ? s.split(/\r?\n/).length : 0;
+      document.getElementById('mWords').textContent = words;
+      document.getElementById('mChars').textContent = s.length;
+      document.getElementById('mLines').textContent = lines;
+      document.getElementById('mRead').textContent = words ? `${Math.max(1, Math.ceil(words / 220))} min` : '0 min';
+      document.getElementById('mSpeak').textContent = words ? `${Math.max(1, Math.ceil(words / 140))} min` : '0 min';
+    }
+    el.addEventListener('input', update);
+    document.querySelectorAll('[data-tf]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const t = b.dataset.tf;
+        let v = el.value;
+        if (t === 'upper') v = v.toUpperCase();
+        else if (t === 'lower') v = v.toLowerCase();
+        else if (t === 'title') v = v.replace(/\b\w/g, (c) => c.toUpperCase());
+        else if (t === 'slug') v = v.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        else if (t === 'dedupe') v = [...new Set(v.split(/\r?\n/))].join('\n');
+        else if (t === 'trim') v = v.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join('\n');
+        el.value = v;
+        update();
+      });
+    });
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (el.value) await navigator.clipboard.writeText(el.value);
+    });
+    update();
+  </script>
+</body>
+</html>
