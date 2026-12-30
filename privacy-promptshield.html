@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — PromptShield Browser Extension</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 780px; margin: 44px auto; padding: 0 22px; color: #0F172A; line-height: 1.7; background: #F8FAFC; }
+    main { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 14px; padding: 36px 40px; }
+    h1 { font-size: 1.75rem; margin-bottom: 6px; }
+    h2 { font-size: 1.15rem; margin: 24px 0 8px; color: #0284C7; }
+    p, li { color: #334155; font-size: 0.96rem; }
+    ul { padding-left: 20px; }
+    .meta { font-size: 0.86rem; color: #64748B; margin-bottom: 22px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy — PromptShield</h1>
+    <p class="meta">Effective Date: December 30, 2026 · Extension: PromptShield — Local AI DLP &amp; Governance Guard (MV3)</p>
+
+    <h2>1. Core Zero-Knowledge Principle</h2>
+    <p>PromptShield is engineered to protect sensitive data <strong>100% locally inside your Chromium browser</strong>. We never collect, store, log, sell, or transmit your raw prompts, clipboard text, AI responses, PII, API keys, or uploaded document contents to any remote server.</p>
+
+    <h2>2. Local &amp; Volatile Memory Storage</h2>
+    <ul>
+      <li><strong>Ephemeral Token Vault (<code>chrome.storage.session</code>):</strong> Temporary placeholder mappings (e.g. <code>[EMAIL_1]</code>) reside exclusively in volatile browser RAM with automatic expiration and are permanently destroyed when the browser closes or when you click <em>Purge RAM</em>. They are never written to disk.</li>
+      <li><strong>Local Policy &amp; Zero-PII Counters (<code>chrome.storage.local</code>):</strong> Stores only your policy settings (company name, enforcement mode, custom client dictionary) and category-level aggregate counts + SHA-256 hash-chained metadata events (containing zero raw text or PII) so you can print local Governance Attestation PDFs.</li>
+      <li><strong>Optional Enterprise Policy (<code>chrome.storage.managed</code>):</strong> When deployed by an IT administrator via Google Workspace or Microsoft Intune, the extension reads organization-pushed policy settings from managed storage.</li>
+    </ul>
+
+    <h2>3. Network Requests</h2>
+    <p>By default (standalone and Founding Pilot mode), PromptShield makes <strong>zero outbound network requests</strong>. Only if an organization administrator explicitly configures a custom <code>ControlPlaneUrl</code> and <code>EnrollmentToken</code> will the extension send aggregate category counts and SHA-256 event hashes (never raw prompt text or file contents) to that organization's configured endpoint.</p>
+
+    <h2>4. Permissions Explained</h2>
+    <ul>
+      <li><code>storage</code>: Stores local configuration, volatile session RAM tokens, and zero-PII audit counters.</li>
+      <li><code>alarms</code>: Periodically checks the volatile session vault TTL to expire stale in-memory tokens.</li>
+      <li>Host access limited strictly to supported web AI interfaces (<code>chatgpt.com</code>, <code>chat.openai.com</code>, <code>claude.ai</code>, <code>gemini.google.com</code>, <code>chat.deepseek.com</code>, <code>copilot.microsoft.com</code>, <code>www.perplexity.ai</code>) solely to intercept and scrub sensitive data before transmission.</li>
+    </ul>
+
+    <h2>5. Contact</h2>
+    <p>For privacy, security disclosure, or enterprise deployment inquiries, visit <a href="https://songwenjin111.github.io/offline-creator-tools/promptshield/">PromptShield Homepage</a> or open an issue at <a href="https://github.com/songwenjin111/offline-creator-tools/issues">github.com/songwenjin111/offline-creator-tools</a>.</p>
+  </main>
+</body>
+</html>
