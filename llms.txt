@@ -32,10 +32,10 @@ Sitemap: https://songwenjin111.github.io/offline-creator-tools/sitemap.xml
 ## Microsoft Edge & Chrome Extensions
 - [ClipClean (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk): Web to Markdown & HTML Table to Excel CSV.
 - [ChatExport (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/lnnojkjpbbcmigcoepmfpiikdnoocaee): Export ChatGPT, Gemini, Claude & DeepSeek chats to Markdown & Light PDF.
-- [AssetSnap Pro](https://1236493566956.gumroad.com/l/ttytd): Webpage colors, fonts, HD images & inline SVG batch downloader.
-- [TabVault Pro](https://1236493566956.gumroad.com/l/zmlhso): Local browser tab & session workspace manager.
-- [QuickQR Pro](https://1236493566956.gumroad.com/l/ymlofx): Offline ISO 18004 QR generator & webpage link/email extractor.
-- [JsonLens Pro](https://1236493566956.gumroad.com/l/bsgokx): Local JSON tree viewer, structural diff, and CSV/TypeScript/YAML converter.
+- [AssetSnap (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/japfigokehemgfceimbdhldopbbkmijk): Webpage colors, fonts, HD images & inline SVG batch downloader.
+- [TabVault (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/bannonjepphkgioipoigmgfkehgkngfg): Local browser tab & session workspace manager.
+- [QuickQR (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/pipjbhcnlahcebkmcpchgceeabcfofjj): Offline ISO 18004 QR generator & webpage link/email extractor.
+- [JsonLens (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/fjbfmijgegdjbbebdkfkpilbjebhanke): Local JSON tree viewer, structural diff, and CSV/TypeScript/YAML converter.
 - [All-in-One Extensions Pro Bundle](https://1236493566956.gumroad.com/l/cfkfow): Lifetime Pro keys bundle (50% off with code LAUNCH50).
 
 ## Single-File Offline Apps

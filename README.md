@@ -41,10 +41,10 @@
 
 1. **ClipClean** — Web to Markdown & HTML Table to Excel CSV: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk) · [Pro Key](https://1236493566956.gumroad.com/l/ndthpx/LAUNCH50)
 2. **ChatExport** — Export ChatGPT, Gemini, Claude & DeepSeek Chats to Markdown & PDF: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/lnnojkjpbbcmigcoepmfpiikdnoocaee) · [Pro Key](https://1236493566956.gumroad.com/l/opspn/LAUNCH50)
-3. **AssetSnap** — Webpage Colors, Fonts, HD Images & Inline SVG Downloader · [Pro Key](https://1236493566956.gumroad.com/l/ttytd/LAUNCH50)
-4. **TabVault** — Local Tab & Session Workspace Manager · [Pro Key](https://1236493566956.gumroad.com/l/zmlhso/LAUNCH50)
-5. **QuickQR** — Offline QR Generator & Webpage Link/Email CSV Extractor · [Pro Key](https://1236493566956.gumroad.com/l/ymlofx/LAUNCH50)
-6. **JsonLens** — Local JSON Tree Viewer, Diff & CSV/TypeScript/YAML Converter · [Pro Key](https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50)
+3. **AssetSnap** — Webpage Colors, Fonts, HD Images & Inline SVG Downloader: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/japfigokehemgfceimbdhldopbbkmijk) · [Pro Key](https://1236493566956.gumroad.com/l/ttytd/LAUNCH50)
+4. **TabVault** — Local Tab & Session Workspace Manager: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/bannonjepphkgioipoigmgfkehgkngfg) · [Pro Key](https://1236493566956.gumroad.com/l/zmlhso/LAUNCH50)
+5. **QuickQR** — Offline QR Generator & Webpage Link/Email CSV Extractor: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/pipjbhcnlahcebkmcpchgceeabcfofjj) · [Pro Key](https://1236493566956.gumroad.com/l/ymlofx/LAUNCH50)
+6. **JsonLens** — Local JSON Tree Viewer, Diff & CSV/TypeScript/YAML Converter: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/fjbfmijgegdjbbebdkfkpilbjebhanke) · [Pro Key](https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50)
 7. **PromptVault** — Local AI Prompt Library & `{{Variable}}` Injector
 8. **SnapNote** — 4-Color Webpage Highlighter & Obsidian Markdown Notes
 9. **ReadEase** — Distraction-Free Reader Mode & Clean Print/PDF (100% Free)
