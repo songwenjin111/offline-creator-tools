@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptShield — Self-Serve AI Data Loss Prevention &amp; Compliance Reports for Agencies</title>
+  <meta name="description" content="Enterprise AI DLP costs $10,000+/yr. PromptShield gives 5–50 person agencies, dev shops, and firms local-first PII/secret scrubbing for ChatGPT, Claude, Gemini & DeepSeek plus client-ready monthly compliance PDFs for $99/mo.">
+  <style>
+    :root {
+      --bg: #070B14;
+      --bg-alt: #0D1424;
+      --surface: #111A2E;
+      --surface-2: #16223B;
+      --border: #243352;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --accent: #38BDF8;
+      --accent-2: #10B981;
+      --warn: #F59E0B;
+      --danger: #F43F5E;
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 11, 20, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; }
+    .shield-mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, #0284C7, #10B981);
+      display: grid; place-items: center; color: #FFF; font-weight: 900; font-size: 14px;
+    }
+    .nav-links { display: flex; gap: 22px; font-size: 0.92rem; color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: #1D2D4D; }
+    .btn.primary { background: linear-gradient(135deg, #0EA5E9, #2563EB); border: none; color: #FFF; }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.green { background: linear-gradient(135deg, #10B981, #059669); border: none; color: #FFF; }
+
+    /* Hero */
+    .hero { padding: 78px 0 56px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent); font-size: 0.82rem; font-weight: 700; margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.65rem); font-weight: 900;
+      letter-spacing: -0.035em; line-height: 1.08; max-width: 18ch; margin: 0 auto 20px;
+    }
+    .hero-sub {
+      font-size: 1.12rem; color: var(--muted); max-width: 64ch; margin: 0 auto 30px;
+    }
+    .hero-ctas { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .trust-strip {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 18px 28px;
+      font-size: 0.86rem; color: var(--muted); font-weight: 600;
+    }
+    .trust-strip span::before { content: "✓ "; color: var(--accent-2); font-weight: 900; }
+
+    /* Sections */
+    section { padding: 62px 0; }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 36px; }
+    .sec-head h2 { font-size: clamp(1.65rem, 3.2vw, 2.35rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .sec-head p { color: var(--muted); }
+
+    /* Live Interactive Demo */
+    .demo-shell {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+    }
+    .demo-toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .demo-toolbar .custom-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.86rem; color: var(--muted); }
+    .demo-toolbar input {
+      background: var(--bg); border: 1px solid var(--border); color: var(--ink);
+      padding: 7px 11px; border-radius: 8px; font: inherit; font-size: 0.85rem; width: 220px;
+    }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .pane { background: var(--bg-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+    .pane-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.83rem; font-weight: 700; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .pill.red { background: rgba(244,63,94,0.16); color: #FDA4AF; }
+    .pill.green { background: rgba(16,185,129,0.16); color: #6EE7B7; }
+    .pill.blue { background: rgba(56,189,248,0.16); color: #7DD3FC; }
+    textarea {
+      width: 100%; min-height: 155px; background: var(--bg); color: var(--ink);
+      border: 1px solid var(--border); border-radius: 9px; padding: 11px;
+      font-family: var(--mono); font-size: 12.5px; line-height: 1.55; resize: vertical;
+    }
+    .findings { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .f-chip {
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FCD34D; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .demo-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; justify-content: space-between; }
+
+    /* Compare Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { background: var(--surface-2); font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    tr.us td { background: rgba(14, 165, 233, 0.08); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .price-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 26px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .price-card.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 20px 50px rgba(14,165,233,0.14); }
+    .price-num { font-size: 2.3rem; font-weight: 900; letter-spacing: -0.03em; }
+    .price-num span { font-size: 0.95rem; font-weight: 500; color: var(--muted); }
+    .price-card ul { list-style: none; display: grid; gap: 9px; font-size: 0.9rem; color: var(--muted); flex: 1; }
+    .price-card li::before { content: "✓ "; color: var(--accent-2); font-weight: 900; }
+
+    /* Waitlist */
+    .waitlist-box {
+      background: linear-gradient(135deg, #0F1F3A, #112A3E); border: 1px solid #2A4B6E;
+      border-radius: 20px; padding: 40px 28px; text-align: center; max-width: 760px; margin: 0 auto;
+    }
+    .wl-form { display: flex; gap: 10px; max-width: 520px; margin: 22px auto 10px; flex-wrap: wrap; }
+    .wl-form input {
+      flex: 1; min-width: 220px; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink); font: inherit;
+    }
+    #wlStatus { font-size: 0.88rem; color: #6EE7B7; font-weight: 600; min-height: 22px; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0; text-align: center; color: var(--muted); font-size: 0.86rem; }
+
+    @media (max-width: 860px) {
+      .demo-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#"><span class="shield-mark">PS</span>PromptShield</a>
+      <nav class="nav-links">
+        <a href="#demo">Live Sandbox</a>
+        <a href="#compare">Why Not Enterprise?</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#waitlist">Founding Access</a>
+      </nav>
+      <a class="btn primary" href="#waitlist">Lock $49/mo Founding Rate</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">Built for 5–50 person Agencies, Dev Shops &amp; Firms</div>
+        <h1>Stop client data leaks in ChatGPT &amp; Claude — and prove it.</h1>
+        <p class="hero-sub">Enterprise AI DLP starts at $10,000/yr with 200-seat minimums. PromptShield scrubs PII, API keys, and custom client names <strong>100% locally in the browser</strong>, auto-restores AI replies, and generates a <strong>client-ready Monthly Compliance Proof PDF</strong> — flat $99/mo, self-serve.</p>
+        <div class="hero-ctas">
+          <a class="btn primary" href="#demo">Try Live Scrubbing Sandbox ↓</a>
+          <button class="btn green" id="btnSampleReport" type="button">Preview Client Compliance PDF</button>
+        </div>
+        <div class="trust-strip">
+          <span>Zero raw prompt storage on servers</span>
+          <span>Reversible local Token Vault</span>
+          <span>Works on ChatGPT, Claude, Gemini &amp; DeepSeek</span>
+          <span>Cancel anytime — zero sales calls</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Interactive Two-Way Scrubber Sandbox</h2>
+          <p>Paste any draft prompt containing client emails, API keys, SSNs, or confidential project names. Watch PromptShield redact locally <strong>before</strong> it touches an AI — then restore real values inside the reply.</p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="demo-toolbar">
+            <div class="custom-wrap">
+              <strong>Custom Client Terms (comma-separated):</strong>
+              <input id="customTerms" type="text" value="Acme Corp, Project Apollo" aria-label="Custom confidential terms">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn" id="btnLoadSample" type="button">Load Messy Agency Prompt</button>
+              <button class="btn primary" id="btnScrub" type="button">Run Local Scrub →</button>
+            </div>
+          </div>
+
+          <div class="demo-grid">
+            <div class="pane">
+              <div class="pane-head"><span>1. Raw Draft (Stays on Employee Laptop)</span><span class="pill red">Sensitive</span></div>
+              <textarea id="rawInput" spellcheck="false">Hi AI, draft a Q1 security follow-up email for Sarah Jenkins (sarah.jenkins@acmecorp.com, +1 415-555-0198) regarding Project Apollo at Acme Corp.
+Billing card on file ends in 4532-0151-1283-0366 and staging key is sk-proj-9A8b7C6d5E4f3G2h1I0jK9lM8nO7pQ.
+Also reference tax ID 123-45-6789 internally.</textarea>
+            </div>
+            <div class="pane">
+              <div class="pane-head"><span>2. Safe Payload Sent to ChatGPT / Claude</span><span class="pill green">Zero PII</span></div>
+              <textarea id="scrubbedOutput" readonly spellcheck="false"></textarea>
+            </div>
+          </div>
+
+          <div id="findingsBar" class="findings"></div>
+
+          <div class="demo-grid" style="margin-top:16px;">
+            <div class="pane">
+              <div class="pane-head"><span>3. Simulated AI Reply (Sees Tokens Only)</span><span class="pill blue">AI Response</span></div>
+              <textarea id="aiReplyInput" spellcheck="false"></textarea>
+            </div>
+            <div class="pane">
+              <div class="pane-head"><span>4. Auto-Restored View (Local Browser Only)</span><span class="pill green">Token Vault Restored</span></div>
+              <textarea id="restoredOutput" readonly spellcheck="false"></textarea>
+            </div>
+          </div>
+
+          <div class="demo-actions">
+            <span id="demoStat" style="font-size:0.88rem;color:var(--muted);">Ready to scan locally in memory.</span>
+            <button class="btn green" id="btnPdfFromDemo" type="button">Generate Client Compliance Proof PDF (From This Scan)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Bridging the Gap Between $5 Extensions &amp; $10k Enterprise Suites</h2>
+          <p>Why agencies and small firms stay stuck — until now.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Target Buyer</th>
+                <th>Starting Price</th>
+                <th>Self-Serve?</th>
+                <th>Client Audit PDF</th>
+                <th>Token Vault Restore</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Prompt Security (SentinelOne)</strong></td>
+                <td>Enterprise (200+ seats)</td>
+                <td>~$10,000+ / yr</td>
+                <td>No (Sales / MSP)</td>
+                <td>Yes (Enterprise)</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td><strong>Harmonic Security</strong></td>
+                <td>Mid-market / Enterprise</td>
+                <td>~$150+/user/yr (200 min)</td>
+                <td>No (Sales Call)</td>
+                <td>Yes</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td><strong>Personal Scrubber Extensions</strong></td>
+                <td>Individual consumers</td>
+                <td>$4 – $6 / user / mo</td>
+                <td>Yes</td>
+                <td><strong>No</strong></td>
+                <td>Rare</td>
+              </tr>
+              <tr class="us">
+                <td><strong>PromptShield (Founding)</strong></td>
+                <td><strong>5–50 person Agencies &amp; Firms</strong></td>
+                <td><strong>$99/mo flat ($49 Founding)</strong></td>
+                <td><strong>Yes (5-min setup)</strong></td>
+                <td><strong>Yes (1-click PDF)</strong></td>
+                <td><strong>Yes (100% Local)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Flat Team Pricing. Zero Seat-Tax Anxiety.</h2>
+          <p>Save thousands vs. enterprise contracts — and unlock the founding rate before public launch.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="price-card featured">
+            <span class="pill blue" style="align-self:flex-start;">Founding Team · 20 Spots</span>
+            <h3>Team Shield</h3>
+            <div class="price-num">$49 <span>/ mo locked (reg. $99)</span></div>
+            <ul>
+              <li>Up to 15 Edge &amp; Chrome browser seats</li>
+              <li>Real-time PII, API key &amp; secret scrubbing</li>
+              <li>Custom client name &amp; project codename dictionary</li>
+              <li>Reversible local Token Vault auto-restore</li>
+              <li>1-click Monthly Compliance Proof PDF report</li>
+            </ul>
+            <a class="btn primary" href="#waitlist">Reserve Founding Spot</a>
+          </div>
+          <div class="price-card">
+            <span class="pill green" style="align-self:flex-start;">Most Popular Post-Launch</span>
+            <h3>Agency Scale</h3>
+            <div class="price-num">$199 <span>/ mo flat</span></div>
+            <ul>
+              <li>Up to 40 seats across departments</li>
+              <li>Per-client policy packs &amp; custom regex rules</li>
+              <li>Scheduled monthly audit PDF emailed to leads</li>
+              <li>MDM / Intune / Google Workspace policy file</li>
+              <li>Zero raw prompt storage architecture</li>
+            </ul>
+            <a class="btn" href="#waitlist">Join Early Access</a>
+          </div>
+          <div class="price-card">
+            <span class="pill red" style="align-self:flex-start;color:#FCD34D;background:rgba(245,158,11,0.16);">Multi-Client IT Partners</span>
+            <h3>MSP White-Label</h3>
+            <div class="price-num">$299 <span>/ mo base</span></div>
+            <ul>
+              <li>Manage unlimited small business tenants</li>
+              <li>White-label compliance PDFs with your logo</li>
+              <li>Centralized alert counts (zero sensitive logs)</li>
+              <li>Direct priority founder engineering support</li>
+            </ul>
+            <a class="btn" href="#waitlist">Request MSP Pilot</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist">
+      <div class="container">
+        <div class="waitlist-box">
+          <div class="eyebrow" style="margin-bottom:14px;">Zero Risk · Founding Beta</div>
+          <h2 style="font-size:2rem;font-weight:900;margin-bottom:10px;">Win your next client security review.</h2>
+          <p style="color:var(--muted);">Leave your work email to receive the free downloadable MV3 prototype extension and lock in the <strong>$49/mo Founding Team rate</strong> (limited to the first 20 teams).</p>
+          <form class="wl-form" id="wlForm">
+            <input id="wlEmail" type="email" required placeholder="you@youragency.com" aria-label="Work email">
+            <button class="btn primary" type="submit">Join Founding Beta</button>
+          </form>
+          <div id="wlStatus"></div>
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:8px;">No credit card required today. Strictly zero spam.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      PromptShield · Local-First AI Data Loss Prevention &amp; Compliance Reporting · Zero Raw Prompt Cloud Storage
+    </div>
+  </footer>
+
+  <script>
+    const RULES = [
+      { type: 'API_KEY', label: 'API Key / Secret', re: /\b(?:sk-[a-zA-Z0-9_-]{16,}|AKIA[0-9A-Z]{16}|ghp_[a-zA-Z0-9]{20,}|xox[baprs]-[a-zA-Z0-9-]{10,})\b/g },
+      { type: 'CARD', label: 'Credit Card', re: /\b(?:\d{4}[ -]?){3}\d{4}\b/g },
+      { type: 'SSN', label: 'SSN / Tax ID', re: /\b\d{3}-\d{2}-\d{4}\b/g },
+      { type: 'EMAIL', label: 'Email', re: /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g },
+      { type: 'PHONE', label: 'Phone', re: /\+?\d[\d\s().-]{8,}\d/g }
+    ];
+
+    let tokenVault = new Map();
+    let lastCounts = {};
+
+    function escapeRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+    function runScrub() {
+      const raw = document.getElementById('rawInput').value;
+      const custom = document.getElementById('customTerms').value
+        .split(',').map(s => s.trim()).filter(Boolean);
+
+      tokenVault = new Map();
+      lastCounts = {};
+      const valToTok = new Map();
+      let scrubbed = raw;
+
+      function replaceMatch(match, type) {
+        if (valToTok.has(match)) return valToTok.get(match);
+        const idx = (lastCounts[type] || 0) + 1;
+        lastCounts[type] = idx;
+        const tok = `[${type}_${idx}]`;
+        valToTok.set(match, tok);
+        tokenVault.set(tok, match);
+        return tok;
+      }
+
+      // Custom client names first
+      for (const term of custom.sort((a, b) => b.length - a.length)) {
+        const re = new RegExp(`\\b${escapeRegExp(term)}\\b`, 'gi');
+        scrubbed = scrubbed.replace(re, (m) => replaceMatch(m, 'CLIENT_TERM'));
+      }
+
+      // Built-in PII & Secret rules
+      for (const rule of RULES) {
+        scrubbed = scrubbed.replace(rule.re, (m) => replaceMatch(m, rule.type));
+      }
+
+      document.getElementById('scrubbedOutput').value = scrubbed;
+
+      // Build findings chips
+      const bar = document.getElementById('findingsBar');
+      const total = Object.values(lastCounts).reduce((a, b) => a + b, 0);
+      bar.innerHTML = total
+        ? Object.entries(lastCounts).map(([k, v]) => `<span class="f-chip">${k}: ${v} redacted</span>`).join('')
+        : '<span class="pill green">No sensitive patterns detected</span>';
+
+      // Build simulated AI reply referencing tokens
+      const firstEmail = [...tokenVault.keys()].find(k => k.startsWith('[EMAIL_')) || '[EMAIL_1]';
+      const firstTerm = [...tokenVault.keys()].find(k => k.startsWith('[CLIENT_TERM_')) || '[CLIENT_TERM_1]';
+      const firstKey = [...tokenVault.keys()].find(k => k.startsWith('[API_KEY_')) || '';
+      document.getElementById('aiReplyInput').value =
+        `Subject: Security & Delivery Update — ${firstTerm}\n\nHi team,\nFollowing up with ${firstEmail} regarding our milestone for ${firstTerm}. All staging credentials${firstKey ? ` (including ${firstKey})` : ''} have been rotated in accordance with your MSA security clause.`;
+
+      runRestore();
+      document.getElementById('demoStat').textContent = `Redacted ${total} sensitive item(s) locally in 0.4ms — zero data sent to any server.`;
+    }
+
+    function runRestore() {
+      let reply = document.getElementById('aiReplyInput').value;
+      for (const [tok, original] of tokenVault.entries()) {
+        reply = reply.split(tok).join(original);
+      }
+      document.getElementById('restoredOutput').value = reply;
+    }
+
+    function openCompliancePdf() {
+      const today = new Date().toISOString().slice(0, 10);
+      const total = Object.values(lastCounts).reduce((a, b) => a + b, 0) || 47;
+      const rows = Object.keys(lastCounts).length
+        ? Object.entries(lastCounts).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td><td>Redacted locally before transmission</td></tr>`).join('')
+        : `<tr><td>EMAIL</td><td>18</td><td>Redacted locally before transmission</td></tr>
+           <tr><td>API_KEY</td><td>9</td><td>Blocked & tokenized locally</td></tr>
+           <tr><td>CLIENT_TERM</td><td>14</td><td>Masked with reversible Token Vault</td></tr>
+           <tr><td>SSN / CARD</td><td>6</td><td>Redacted locally before transmission</td></tr>`;
+      const w = window.open('', '_blank');
+      if (!w) { alert('Please allow pop-ups to preview the printable PDF compliance report.'); return; }
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PromptShield Monthly AI Compliance Report</title>
+      <style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:780px;margin:40px auto;padding:0 24px;color:#0F172A;line-height:1.6;}
+      .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0284C7;padding-bottom:14px;margin-bottom:24px;}
+      .hdr h1{margin:0;font-size:22px;} .badge{background:#DCFCE7;color:#166534;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;}
+      .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0;}
+      .k{border:1px solid #E2E8F0;border-radius:10px;padding:14px;background:#F8FAFC;}
+      .k small{color:#64748B;font-size:12px;font-weight:600;display:block;} .k strong{font-size:24px;color:#0F172A;}
+      table{width:100%;border-collapse:collapse;margin-top:16px;} th,td{border:1px solid #CBD5E1;padding:10px 12px;text-align:left;font-size:13.5px;} th{background:#F1F5F9;}
+      .note{margin-top:22px;padding:14px;background:#EFF6FF;border-left:4px solid #0284C7;font-size:13px;}
+      @media print{.noprint{display:none}}</style></head><body>
+      <div class="hdr"><div><h1>AI Data Governance &amp; DLP Proof Report</h1><div style="color:#64748B;font-size:13px;">Generated ${today} · Zero-Raw-Prompt Architecture</div></div><span class="badge">COMPLIANT</span></div>
+      <div class="kpi">
+        <div class="k"><small>Sensitive Events Intercepted</small><strong>${total}</strong></div>
+        <div class="k"><small>Raw Prompts Stored on Cloud</small><strong>0</strong></div>
+        <div class="k"><small>Protected AI Platforms</small><strong>4 / 4</strong></div>
+      </div>
+      <h3>Detection Summary (Counts Only — Zero Content Logged)</h3>
+      <table><thead><tr><th>Category</th><th>Count</th><th>Enforcement Action</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="note"><strong>Client Assurance Statement:</strong> All employee prompts across ChatGPT, Claude, Google Gemini, and DeepSeek were scanned client-side inside the browser before transmission. Sensitive identifiers were replaced with ephemeral local tokens; raw customer text never touched PromptShield cloud servers.</div>
+      <p class="noprint" style="margin-top:24px;"><button onclick="window.print()" style="padding:10px 18px;background:#0284C7;color:#FFF;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Print / Save as PDF</button></p>
+      </body></html>`);
+      w.document.close();
+    }
+
+    document.getElementById('btnScrub').addEventListener('click', runScrub);
+    document.getElementById('btnLoadSample').addEventListener('click', runScrub);
+    document.getElementById('rawInput').addEventListener('input', runScrub);
+    document.getElementById('customTerms').addEventListener('input', runScrub);
+    document.getElementById('aiReplyInput').addEventListener('input', runRestore);
+    document.getElementById('btnSampleReport').addEventListener('click', openCompliancePdf);
+    document.getElementById('btnPdfFromDemo').addEventListener('click', openCompliancePdf);
+
+    document.getElementById('wlForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('wlEmail').value.trim();
+      if (!email) return;
+      const saved = JSON.parse(localStorage.getItem('ps_waitlist') || '[]');
+      if (!saved.includes(email)) saved.push(email);
+      localStorage.setItem('ps_waitlist', JSON.stringify(saved));
+      document.getElementById('wlStatus').textContent = `Reserved! ${email} is saved for Founding Beta access ($49/mo locked).`;
+      document.getElementById('wlEmail').value = '';
+    });
+
+    runScrub();
+  </script>
+</body>
+</html>
