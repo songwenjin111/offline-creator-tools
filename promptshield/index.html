@@ -352,26 +352,30 @@ Tax ref: 123-45-6789.</textarea>
     <section id="pilot">
       <div class="container">
         <div class="pilot-box">
-          <div class="eyebrow" style="margin-bottom:12px;">Instant Pilot Kit + Founding Rate Reservation</div>
-          <h2 style="font-size:1.85rem;font-weight:900;margin-bottom:8px;">Test the full MV3 extension on your own machine right now.</h2>
-          <p style="color:var(--muted);font-size:0.95rem;">Enter your work email and agency name to reserve your <strong>$49/mo Founding Team lock</strong> and unlock immediate download of the <strong>PromptShield MV3 Extension v1.0.0 (.zip)</strong> + <strong>Corporate AI Acceptable Use Policy (.md)</strong>.</p>
+          <div class="eyebrow" style="margin-bottom:12px;">Instant Team Activation + Enterprise Cloud Onboarding</div>
+          <h2 style="font-size:1.85rem;font-weight:900;margin-bottom:8px;">Deploy PromptShield across your 15-person team in 5 minutes.</h2>
+          <p style="color:var(--muted);font-size:0.95rem;">Subscribe to the <strong>$49/mo Founding Team Plan</strong> on Gumroad for instant delivery of the <strong>PromptShield MV3 Extension v1.0.1 (.zip)</strong> + <strong>15-Seat Team License Key</strong> + <strong>Corporate AI Acceptable Use Policy (.md)</strong>. Need 40+ seats or multi-client MSP cloud sync? Request dedicated onboarding below.</p>
 
-          <form id="pilotForm">
+          <div style="margin:18px 0 22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <a class="btn green" href="https://1236493566956.gumroad.com/l/promptshield" target="_blank" rel="noopener noreferrer">Checkout $49/mo Founding Team (Instant Key + Extension ZIP) →</a>
+            <a class="btn" href="downloads/AI-Acceptable-Use-Policy-Template.md" download>Download Free AI Policy Template (.md)</a>
+          </div>
+
+          <form id="pilotForm" style="border-top:1px solid #233B5E;padding-top:16px;">
+            <div style="font-size:0.84rem;font-weight:700;color:var(--muted);margin-bottom:4px;">Need Agency Scale ($199/mo · 40 Seats) or MSP Multi-Tenant ($299/mo)? Request Dedicated Cloud Setup:</div>
             <!-- Honeypot anti-bot field -->
             <input type="text" name="website_hp" id="websiteHp" style="display:none;" tabindex="-1" autocomplete="off">
             <div class="pilot-grid">
               <input id="pEmail" type="email" required placeholder="work-email@youragency.com" aria-label="Work email">
               <input id="pCompany" type="text" required placeholder="Agency / Company Name" aria-label="Company name">
               <select id="pSize" aria-label="Team size">
-                <option value="1-15">1–15 seats (Founding $49/mo)</option>
-                <option value="16-40">16–40 seats (Request Agency Cloud $199/mo)</option>
-                <option value="MSP">MSP Partner (Request Multi-Tenant $299/mo)</option>
+                <option value="16-40">16–40 seats (Agency Cloud $199/mo)</option>
+                <option value="MSP">MSP Partner (Multi-Tenant $299/mo)</option>
+                <option value="1-15">1–15 seats (Pre-Sales Question)</option>
               </select>
             </div>
             <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-              <a class="btn green" href="https://1236493566956.gumroad.com/l/promptshield" target="_blank" rel="noopener noreferrer">Checkout $49/mo Founding Plan (Instant Delivery) →</a>
-              <button class="btn primary" type="submit">Free Pilot Kit Download &amp; Reserve</button>
-              <a class="btn" href="downloads/promptshield-extension-v1.0.0.zip" download>Direct ZIP</a>
+              <button class="btn primary" type="submit">Submit Dedicated Onboarding / Pre-Sales Request →</button>
             </div>
           </form>
           <p id="pilotMsg" style="margin-top:12px;font-size:0.88rem;color:#6EE7B7;font-weight:600;min-height:20px;"></p>
@@ -475,6 +479,7 @@ Tax ref: 123-45-6789.</textarea>
           "update_url": "https://clients2.google.com/service/update2/crx",
           "policy": {
             "OrgName": document.getElementById('mdmOrg').value.trim() || "Agency Workspace",
+            "TeamLicenseKey": "YOUR-GUMROAD-TEAM-LICENSE-KEY",
             "EnforcementMode": document.getElementById('mdmMode').value,
             "CustomTerms": document.getElementById('customTerms').value.trim(),
             "LockSettings": true
@@ -548,20 +553,13 @@ Tax ref: 123-45-6789.</textarea>
         } catch (_err) {}
       }
 
-      // Trigger immediate Pilot Extension ZIP download so the prospect experiences real value in 30 seconds
-      const dl = document.createElement('a');
-      dl.href = 'downloads/promptshield-extension-v1.0.0.zip';
-      dl.download = 'promptshield-extension-v1.0.0.zip';
-      dl.click();
-
       if (sentRemote) {
-        msg.textContent = `Reserved $49/mo Founding rate for ${payload.companyName}! Downloading your MV3 Pilot Extension now...`;
+        msg.textContent = `Received dedicated onboarding request for ${payload.companyName}! We will reply within 24 hours.`;
       } else {
-        // Zero-loss fallback when running on static hosting before Worker binding: open GitHub Issue / reservation prefill link
-        const title = encodeURIComponent(`Founding Pilot Reservation: ${payload.companyName} (${payload.teamSize})`);
-        const body = encodeURIComponent(`Company: ${payload.companyName}\nTeam Tier: ${payload.teamSize}\nContact Work Email: ${payload.workEmail}\n\nPlease issue our Founding Team $49/mo enrollment link.`);
+        const title = encodeURIComponent(`PromptShield Onboarding Inquiry: ${payload.companyName} (${payload.teamSize})`);
+        const body = encodeURIComponent(`Company: ${payload.companyName}\nTier Requested: ${payload.teamSize}\nContact Work Email: ${payload.workEmail}\n\nPlease reach out regarding dedicated cloud provisioning / team onboarding.`);
         const issueUrl = `https://github.com/songwenjin111/offline-creator-tools/issues/new?title=${title}&body=${body}`;
-        msg.innerHTML = `Downloading MV3 Pilot Extension (.zip)! To lock your $49/mo Founding invoice immediately, <a href="${issueUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;color:#38BDF8;">click here to confirm your team reservation →</a>`;
+        msg.innerHTML = `Ready to send your inquiry for <strong>${payload.companyName}</strong>: <a href="${issueUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;color:#38BDF8;">click here to submit your onboarding ticket →</a>`;
       }
     });
 

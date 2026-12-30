@@ -3,7 +3,11 @@
 > Privacy-first, 100% browser-local web utilities, single-file offline HTML apps, and zero-dependency Microsoft Edge / Chrome MV3 extensions. Zero cloud uploads, zero accounts, zero tracking.
 
 Homepage: https://songwenjin111.github.io/offline-creator-tools/
+PromptShield B2B AI DLP Sandbox: https://songwenjin111.github.io/offline-creator-tools/promptshield/
 Sitemap: https://songwenjin111.github.io/offline-creator-tools/sitemap.xml
+
+## Flagship B2B AI Security & Governance Suite
+- [PromptShield — Browser-Local AI Data Protection & Governance](https://songwenjin111.github.io/offline-creator-tools/promptshield/): Capture-phase RAM prompt & `.docx`/`.xlsx`/`.csv` attachment scrubber for 5–50 person agencies, dev shops, and MSPs across ChatGPT, Claude, Gemini, DeepSeek, Copilot & Perplexity, with SHA-256 hash-chained Governance Attestation PDFs and Workspace/Intune MDM policies ([Founding Team $49/mo Membership](https://1236493566956.gumroad.com/l/promptshield)).
 
 ## Free Client-Side Browser Tools (22 Zero-Upload Utilities)
 - [SRT & VTT Subtitle Cleaner](https://songwenjin111.github.io/offline-creator-tools/tools/srt-to-text.html): Strip timestamps, sequence numbers, and duplicates into clean transcripts & Markdown.
@@ -36,7 +40,11 @@ Sitemap: https://songwenjin111.github.io/offline-creator-tools/sitemap.xml
 - [TabVault (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/bannonjepphkgioipoigmgfkehgkngfg): Local browser tab & session workspace manager.
 - [QuickQR (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/pipjbhcnlahcebkmcpchgceeabcfofjj): Offline ISO 18004 QR generator & webpage link/email extractor.
 - [JsonLens (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/fjbfmijgegdjbbebdkfkpilbjebhanke): Local JSON tree viewer, structural diff, and CSV/TypeScript/YAML converter.
-- [All-in-One Extensions Pro Bundle](https://1236493566956.gumroad.com/l/cfkfow): Lifetime Pro keys bundle (50% off with code LAUNCH50).
+- [SnapNote (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/bedbmfgbjalbpelhadobkcpkadfmfeki): 4-color webpage highlighter, margin notes & offline Obsidian Markdown notebook exporter.
+- [ReadEase (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/kgacclnadidhihlpfimjdamfpnncakcc): Distraction-free clean reader mode & ad-free light-mode Print / PDF.
+- [FocusGrid (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/bkbcgnkaoganjldpelbhgnclgleoocco): Offline Pomodoro timer, daily task board & instant browser scratchpad.
+- [PromptVault Pro](https://1236493566956.gumroad.com/l/kxvtkx): Local AI prompt library, `{{variable}}` form filler & 1-click chat injector.
+- [All-in-One 8 Extensions Pro Bundle](https://1236493566956.gumroad.com/l/cfkfow): Lifetime Pro keys bundle for all 8 Pro extensions (50% off with code LAUNCH50).
 
 ## Single-File Offline Apps
 - [Card & Carousel Studio](https://1236493566956.gumroad.com/l/lnnbkh): Offline HTML5 Canvas social carousel generator + 10 AI prompts.
