@@ -1,0 +1,303 @@
+/**
+ * PromptShield File & OOXML Sanitizer
+ * Inspects attachments (.env, .pem, .csv, .json, .sql, .txt, .md, and .docx/.xlsx/.pptx via zero-dep ZIP+Deflate XML parsing)
+ * 100% locally in memory before upload to ChatGPT, Claude, Gemini, DeepSeek, or Copilot.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./scanner'));
+  } else {
+    root.PromptShieldFileSanitizer = factory(root.PromptShieldScanner);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Scanner) {
+  'use strict';
+
+  const HARD_BLOCKED_NAMES = /^(?:\.env(?:\..+)?|id_rsa|id_ed25519|id_ecdsa|credentials\.json|service[-_]?account.*\.json)$/i;
+  const HARD_BLOCKED_EXTS = /\.(?:pem|key|pfx|p12|kdbx|jks|keystore|ovpn)$/i;
+  const TEXT_SANITIZABLE_EXTS = /\.(?:txt|md|markdown|csv|tsv|json|jsonl|yaml|yml|sql|log|xml|html|htm|js|jsx|ts|tsx|py|rb|go|java|cs|php|sh|ps1|ini|conf|cfg|toml)$/i;
+  const OOXML_EXTS = /\.(?:docx|xlsx|pptx)$/i;
+
+  const MAX_TEXT_BYTES = 5 * 1024 * 1024; // 5 MB local fast scan
+  const MAX_OOXML_BYTES = 12 * 1024 * 1024; // 12 MB Office doc scan
+
+  /** Decompress raw deflate bytes using Web DecompressionStream (browser) or zlib (Node) */
+  async function inflateRawBytes(compressedBytes) {
+    if (typeof DecompressionStream !== 'undefined') {
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(compressedBytes);
+      writer.close();
+      const buf = await new Response(ds.readable).arrayBuffer();
+      return new Uint8Array(buf);
+    }
+    if (typeof require === 'function') {
+      const zlib = require('zlib');
+      return new Uint8Array(zlib.inflateRawSync(Buffer.from(compressedBytes)));
+    }
+    throw new Error('No raw deflate decompressor available');
+  }
+
+  /** Extract readable XML text entries from an in-memory OOXML (.docx / .xlsx / .pptx) ZIP buffer */
+  async function extractOoxmlText(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    // Locate End of Central Directory (0x06054b50) scanning backwards from end
+    let eocdOffset = -1;
+    const minSearch = Math.max(0, bytes.length - 65558);
+    for (let i = bytes.length - 22; i >= minSearch; i--) {
+      if (view.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset === -1) throw new Error('Invalid OOXML ZIP container');
+
+    const totalEntries = view.getUint16(eocdOffset + 10, true);
+    const cdOffset = view.getUint32(eocdOffset + 16, true);
+    const dec = new TextDecoder('utf-8');
+    const targetXmlRe = /^(?:word\/document\.xml|word\/header\d*\.xml|word\/footer\d*\.xml|xl\/sharedStrings\.xml|xl\/worksheets\/sheet\d+\.xml|ppt\/slides\/slide\d+\.xml)$/i;
+
+    let ptr = cdOffset;
+    const chunks = [];
+    for (let e = 0; e < totalEntries && ptr + 46 <= bytes.length; e++) {
+      if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      const method = view.getUint16(ptr + 10, true);
+      const compSize = view.getUint32(ptr + 20, true);
+      const nameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const localHeaderOffset = view.getUint32(ptr + 42, true);
+      const entryName = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commentLen;
+
+      if (!targetXmlRe.test(entryName)) continue;
+      if (localHeaderOffset + 30 > bytes.length) continue;
+      const lfNameLen = view.getUint16(localHeaderOffset + 26, true);
+      const lfExtraLen = view.getUint16(localHeaderOffset + 28, true);
+      const dataStart = localHeaderOffset + 30 + lfNameLen + lfExtraLen;
+      const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+      let xmlBytes = null;
+      if (method === 0) xmlBytes = compSlice;
+      else if (method === 8) xmlBytes = await inflateRawBytes(compSlice);
+      if (!xmlBytes) continue;
+
+      const xmlStr = dec.decode(xmlBytes);
+      // Convert paragraph/cell boundaries to spaces/newlines before stripping XML tags
+      const plain = xmlStr
+        .replace(/<\/(?:w:p|row|a:p|si)>/gi, '\n')
+        .replace(/<\/(?:w:tc|c)>/gi, '\t')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'");
+      if (plain.trim()) chunks.push(plain.trim());
+    }
+    return chunks.join('\n');
+  }
+
+  /**
+   * Inspect a File / virtual file descriptor:
+   * fileLike: { name: string, size: number, type?: string, text?: () => Promise<string>, arrayBuffer?: () => Promise<ArrayBuffer> }
+   */
+  async function inspectAttachment(fileLike, policy = {}, existingVault = null) {
+    const name = String(fileLike?.name || 'unnamed');
+    const size = Number(fileLike?.size || 0);
+
+    // 1. Immediate filename / extension block for raw credential files
+    if (HARD_BLOCKED_NAMES.test(name) || HARD_BLOCKED_EXTS.test(name)) {
+      return {
+        decision: 'BLOCK',
+        reason: `Credential/secret file "${name}" is blocked by zero-trust upload policy.`,
+        fileName: name,
+        totalRedacted: 1,
+        categoryCounts: { SECRET: 1 },
+        canSanitizeCopy: false,
+        sanitizedContent: null,
+        vault: existingVault || Scanner.createEmptyVault()
+      };
+    }
+
+    // 2. Plain-text & structured data files (can auto-generate a scrubbed replacement file!)
+    if (TEXT_SANITIZABLE_EXTS.test(name) || /^text\//i.test(fileLike?.type || '')) {
+      if (size > MAX_TEXT_BYTES) {
+        return {
+          decision: 'WARN_UNSCANNED',
+          reason: `File "${name}" exceeds 5 MB inline browser scan cap.`,
+          fileName: name,
+          totalRedacted: 0,
+          categoryCounts: {},
+          canSanitizeCopy: false,
+          sanitizedContent: null,
+          vault: existingVault || Scanner.createEmptyVault()
+        };
+      }
+      const rawText = typeof fileLike.text === 'function'
+        ? await fileLike.text()
+        : new TextDecoder('utf-8').decode(await fileLike.arrayBuffer());
+
+      const res = Scanner.scrubWithVault(rawText, policy, existingVault);
+      if (res.totalRedacted === 0) {
+        return {
+          decision: 'ALLOW',
+          reason: 'Clean — zero sensitive items detected.',
+          fileName: name,
+          totalRedacted: 0,
+          categoryCounts: {},
+          canSanitizeCopy: false,
+          sanitizedContent: null,
+          vault: res.vault
+        };
+      }
+
+      if (res.hasHighSeveritySecret && policy.blockFilesWithSecrets !== false) {
+        return {
+          decision: 'SANITIZE_OR_BLOCK',
+          reason: `Detected ${res.totalRedacted} sensitive item(s) including live secrets/keys in "${name}".`,
+          fileName: name,
+          totalRedacted: res.totalRedacted,
+          categoryCounts: res.categoryCounts,
+          canSanitizeCopy: true,
+          sanitizedContent: res.sanitizedText,
+          vault: res.vault
+        };
+      }
+
+      return {
+        decision: 'SANITIZE',
+        reason: `Redacted ${res.totalRedacted} sensitive item(s) inside "${name}".`,
+        fileName: name,
+        totalRedacted: res.totalRedacted,
+        categoryCounts: res.categoryCounts,
+        canSanitizeCopy: true,
+        sanitizedContent: res.sanitizedText,
+        vault: res.vault
+      };
+    }
+
+    // 3. OOXML Office files (.docx, .xlsx, .pptx) — scan extracted XML text locally!
+    if (OOXML_EXTS.test(name)) {
+      if (size > MAX_OOXML_BYTES) {
+        return {
+          decision: 'WARN_UNSCANNED',
+          reason: `Office document "${name}" exceeds 12 MB local scan cap.`,
+          fileName: name,
+          totalRedacted: 0,
+          categoryCounts: {},
+          canSanitizeCopy: false,
+          sanitizedContent: null,
+          vault: existingVault || Scanner.createEmptyVault()
+        };
+      }
+      try {
+        const buf = await fileLike.arrayBuffer();
+        const extractedText = await extractOoxmlText(buf);
+        const res = Scanner.scrubWithVault(extractedText, policy, existingVault);
+        if (res.totalRedacted === 0) {
+          return {
+            decision: 'ALLOW',
+            reason: `Scanned Office XML inside "${name}" locally — clean.`,
+            fileName: name,
+            totalRedacted: 0,
+            categoryCounts: {},
+            canSanitizeCopy: false,
+            sanitizedContent: null,
+            vault: res.vault
+          };
+        }
+        return {
+          decision: 'BLOCK',
+          reason: `Blocked "${name}": found ${res.totalRedacted} sensitive item(s) (${Object.keys(res.categoryCounts).join(', ')}) inside Office document.`,
+          fileName: name,
+          totalRedacted: res.totalRedacted,
+          categoryCounts: res.categoryCounts,
+          canSanitizeCopy: true,
+          // Offer clean extracted text fallback if the employee still needs AI analysis without leaking raw Office PII
+          sanitizedContent: res.sanitizedText,
+          sanitizedFileName: name.replace(OOXML_EXTS, '.sanitized.txt'),
+          vault: res.vault
+        };
+      } catch (err) {
+        return {
+          decision: 'WARN_UNSCANNED',
+          reason: `Could not inspect encrypted/non-standard Office container "${name}": ${err.message}`,
+          fileName: name,
+          totalRedacted: 0,
+          categoryCounts: {},
+          canSanitizeCopy: false,
+          sanitizedContent: null,
+          vault: existingVault || Scanner.createEmptyVault()
+        };
+      }
+    }
+
+    return {
+      decision: 'ALLOW',
+      reason: 'Binary media/unstructured format passed.',
+      fileName: name,
+      totalRedacted: 0,
+      categoryCounts: {},
+      canSanitizeCopy: false,
+      sanitizedContent: null,
+      vault: existingVault || Scanner.createEmptyVault()
+    };
+  }
+
+  /** Cryptographic SHA-256 hash chain helper for tamper-evident zero-PII audit logs */
+  async function sha256Hex(str) {
+    const data = new TextEncoder().encode(String(str));
+    if (typeof crypto !== 'undefined' && crypto.subtle) {
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    if (typeof require === 'function') {
+      return require('crypto').createHash('sha256').update(Buffer.from(data)).digest('hex');
+    }
+    throw new Error('No SHA-256 implementation available');
+  }
+
+  async function buildAuditEvent({ prevHash = 'GENESIS', seq = 1, ts, host, policyVer = 1, action, categoryCounts }) {
+    const canonical = JSON.stringify({
+      seq,
+      ts: ts || new Date().toISOString(),
+      host: String(host || 'local'),
+      policyVer: Number(policyVer || 1),
+      action: String(action),
+      categoryCounts: Object.fromEntries(
+        Object.entries(categoryCounts || {}).sort(([a], [b]) => a.localeCompare(b))
+      ),
+      prevHash
+    });
+    const eventHash = await sha256Hex(canonical);
+    return {
+      ...JSON.parse(canonical),
+      eventHash
+    };
+  }
+
+  async function verifyAuditChain(events) {
+    let expectedPrev = 'GENESIS';
+    for (let i = 0; i < events.length; i++) {
+      const ev = events[i];
+      if (ev.prevHash !== expectedPrev || ev.seq !== i + 1) {
+        return { valid: false, brokenAtSeq: i + 1, reason: 'Broken prevHash or sequence link' };
+      }
+      const recomputed = await buildAuditEvent(ev);
+      if (recomputed.eventHash !== ev.eventHash) {
+        return { valid: false, brokenAtSeq: i + 1, reason: 'Event payload hash mismatch (tampered)' };
+      }
+      expectedPrev = ev.eventHash;
+    }
+    return { valid: true, totalEvents: events.length, headHash: expectedPrev };
+  }
+
+  return {
+    extractOoxmlText,
+    inspectAttachment,
+    sha256Hex,
+    buildAuditEvent,
+    verifyAuditChain
+  };
+});
