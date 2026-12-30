@@ -4,7 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PromptShield — Pass Client AI Security Reviews Without a $10k Enterprise Contract</title>
-  <meta name="description" content="Browser-local AI Data Sanitization & Governance Attestation for 5–50 person agencies, dev shops, and MSPs. Auto-tokenize PII, API keys & .csv/.docx uploads across ChatGPT, Claude, Gemini & DeepSeek in RAM.">
+  <meta name="description" content="Browser-local AI Data Sanitization & Governance Attestation for 5–50 person agencies, dev shops, and MSPs. Auto-tokenize PII, 18+ API keys & .csv/.docx uploads across ChatGPT, Claude, Gemini & DeepSeek in RAM.">
+  <link rel="canonical" href="https://songwenjin111.github.io/offline-creator-tools/promptshield/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308101F'/%3E%3Cpath d='M32 8 L52 16 V31 C52 44 43 54 32 58 C21 54 12 44 12 31 V16 Z' fill='%230EA5E9'/%3E%3Cpath d='M24 32 L30 38 L41 26' fill='none' stroke='%23FFF' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta property="og:title" content="PromptShield — Browser-Local AI Data Protection &amp; Governance for Teams">
+  <meta property="og:description" content="Pass client AI security questionnaires in 5 minutes — not $10,000/yr. Scrub PII, 18+ API keys &amp; .docx/.csv files in browser RAM, auto-restore replies, and export SHA-256 Governance PDFs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://songwenjin111.github.io/offline-creator-tools/promptshield/">
+  <meta property="og:image" content="https://songwenjin111.github.io/offline-creator-tools/promptshield/assets/cover-promptshield.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PromptShield — Browser-Local AI Data Protection &amp; Governance">
+  <meta name="twitter:description" content="Tokenize PII, API keys &amp; .docx/.csv uploads in volatile browser RAM across ChatGPT, Claude, Gemini &amp; DeepSeek + SHA-256 Governance PDF.">
+  <meta name="twitter:image" content="https://songwenjin111.github.io/offline-creator-tools/promptshield/assets/cover-promptshield.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PromptShield — Browser-Local AI Data Protection & Governance",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Chrome, Microsoft Edge (Chromium MV3)",
+    "url": "https://songwenjin111.github.io/offline-creator-tools/promptshield/",
+    "image": "https://songwenjin111.github.io/offline-creator-tools/promptshield/assets/cover-promptshield.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "49.00",
+      "priceCurrency": "USD",
+      "url": "https://1236493566956.gumroad.com/l/promptshield"
+    },
+    "description": "100% browser-local AI Data Loss Prevention (DLP) & SHA-256 Governance Attestation extension for 5-50 person agencies, dev shops, and MSPs."
+  }
+  </script>
   <style>
     :root {
       --bg: #060A13;
@@ -99,7 +130,10 @@
     .file-drop {
       margin-top: 16px; border: 1.5px dashed #2E4A7D; background: rgba(14,165,233,0.06);
       border-radius: 12px; padding: 16px 18px; display: flex; justify-content: space-between;
-      align-items: center; gap: 14px; flex-wrap: wrap;
+      align-items: center; gap: 14px; flex-wrap: wrap; transition: border-color 150ms, background 150ms;
+    }
+    .file-drop.dragover {
+      border-color: var(--accent-2); background: rgba(16,185,129,0.14);
     }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
@@ -177,7 +211,9 @@
               <input id="customTerms" type="text" value="Acme, Acme Corp, Project Apollo" style="width:250px;">
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn" id="btnResetSample" type="button">Reset Agency Sample</button>
+              <button class="btn" id="btnPresetAgency" type="button">Agency MSA Sample</button>
+              <button class="btn" id="btnPresetDev" type="button">Dev Shop Curl &amp; DB</button>
+              <button class="btn" id="btnPresetFinance" type="button">Wire &amp; Tax Audit</button>
               <button class="btn primary" id="btnRunScrub" type="button">Tokenize in RAM →</button>
             </div>
           </div>
@@ -209,7 +245,7 @@ Tax ref: 123-45-6789.</textarea>
             </div>
           </div>
 
-          <div class="file-drop">
+          <div class="file-drop" id="fileDropZone">
             <div>
               <strong style="font-size:0.95rem;">Test Local Attachment Guard (.csv, .json, .txt, .docx, .xlsx, .env)</strong>
               <p id="fileStatus" style="font-size:0.84rem;color:var(--muted);margin-top:2px;">Drop or pick any local document — parsed 100% in your browser via native Web Streams with zero upload.</p>
@@ -432,15 +468,44 @@ Tax ref: 123-45-6789.</textarea>
       document.getElementById('restoredOutput').value = res.restoredText;
     }
 
+    const PRESETS = {
+      agency: {
+        terms: 'Acme, Acme Corp, Project Apollo',
+        text: `Draft a status update for Sarah (sarah@acme.com, +1 415-555-0198) about Project Apollo at Acme.\nOrder tracking #1234-5678-9012-3456 (not a card, won't false-positive!) vs real Visa 4532-0151-1283-0366.\nRotate keys sk-ant-api03-9X8y7Z6w5V4u3T2s1R0qP9oN8mL7kJ and AIzaSyD-9A8b7C6d5E4f3G2h1I0jK9lM8nO7pQr.\nTax ref: 123-45-6789.`
+      },
+      dev: {
+        terms: 'Northstar Health, PatientSync API',
+        text: 'Debug this failing webhook call for Northstar Health (PatientSync API) on 10.24.18.92:\n' +
+              'curl -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzk5In0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"\n' +
+              'DB_URL="postgresql://prod_svc:K9x8V7m2Q4p1Z6n3R5t@db.northstar.internal:5432/ehr"\n' +
+              'NPM_TOKEN=' + 'npm_1234567890abcdefghijklmnopqrstuvwxyz\n' +
+              'Alert hook: https://hooks.slack.com/' + 'services/T01234567/B89012345/aBcDeFgHiJkLmNoPqRsTuVwX'
+      },
+      finance: {
+        terms: 'Vanguard Logistics GmbH, Operation Horizon',
+        text: `Summarize Q4 audit adjustments for Vanguard Logistics GmbH (Operation Horizon):\nController contact: cfo@vanguard-logistics.de, +1 (212) 555-0147\nSettlement IBAN: GB82 WEST 1234 5698 7654 32\nCorporate card on file: 4532-0151-1283-0366 · US Partner SSN: 123-45-6789.`
+      }
+    };
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById('customTerms').value = p.terms;
+      document.getElementById('rawInput').value = p.text;
+      runSandbox();
+      updateMdmJson();
+    }
+
     document.getElementById('btnRunScrub').addEventListener('click', runSandbox);
-    document.getElementById('btnResetSample').addEventListener('click', () => location.reload());
+    document.getElementById('btnPresetAgency').addEventListener('click', () => applyPreset('agency'));
+    document.getElementById('btnPresetDev').addEventListener('click', () => applyPreset('dev'));
+    document.getElementById('btnPresetFinance').addEventListener('click', () => applyPreset('finance'));
     document.getElementById('rawInput').addEventListener('input', runSandbox);
     document.getElementById('customTerms').addEventListener('input', () => { runSandbox(); updateMdmJson(); });
     document.getElementById('aiReplyInput').addEventListener('input', runReplyRestore);
 
-    // Local File & Office (.docx/.xlsx/.csv/.env) Inspector
-    document.getElementById('filePicker').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
+    // Local File & Office (.docx/.xlsx/.csv/.env) Inspector — supports BOTH drag-and-drop & file picker!
+    async function inspectPickedFile(file) {
       if (!file) return;
       const st = document.getElementById('fileStatus');
       const dlBtn = document.getElementById('btnDownloadCleanFile');
@@ -460,6 +525,19 @@ Tax ref: 123-45-6789.</textarea>
         cleanDownloadName = report.sanitizedFileName || `sanitized-${file.name}`;
         dlBtn.style.display = 'inline-flex';
       }
+    }
+
+    document.getElementById('filePicker').addEventListener('change', (e) => inspectPickedFile(e.target.files[0]));
+    const dropZone = document.getElementById('fileDropZone');
+    ['dragenter', 'dragover'].forEach((evName) => {
+      dropZone.addEventListener(evName, (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach((evName) => {
+      dropZone.addEventListener(evName, (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      const f = e.dataTransfer?.files?.[0];
+      if (f) inspectPickedFile(f);
     });
 
     document.getElementById('btnDownloadCleanFile').addEventListener('click', () => {
@@ -495,8 +573,10 @@ Tax ref: 123-45-6789.</textarea>
       document.getElementById('mdmCopied').textContent = 'Copied Google Workspace / Intune JSON policy to clipboard.';
     });
 
-    // Preview SHA-256 Governance Attestation PDF
+    // Preview SHA-256 Governance Attestation PDF (open window synchronously BEFORE await to avoid popup blockers!)
     document.getElementById('btnPreviewReport').addEventListener('click', async () => {
+      const w = window.open('', '_blank');
+      if (!w) return;
       const counts = lastResult?.categoryCounts || { EMAIL: 1, SECRET: 2, CARD: 1, SSN: 1, CLIENT_TERM: 3 };
       const ev = await window.PromptShieldFileSanitizer.buildAuditEvent({
         prevHash: 'GENESIS',
@@ -507,8 +587,6 @@ Tax ref: 123-45-6789.</textarea>
         categoryCounts: counts
       });
       const rows = Object.entries(counts).map(([k, v]) => `<tr><td><strong>${k}</strong></td><td>${v}</td><td>Tokenized in volatile RAM prior to transmission</td></tr>`).join('');
-      const w = window.open('', '_blank');
-      if (!w) return;
       w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PromptShield Governance Attestation</title>
       <style>body{font-family:-apple-system,Segoe UI,sans-serif;max-width:800px;margin:36px auto;padding:0 24px;color:#0F172A;line-height:1.6;}
       .hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0284C7;padding-bottom:14px;margin-bottom:20px;}

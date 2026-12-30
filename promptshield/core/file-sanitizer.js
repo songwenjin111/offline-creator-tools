@@ -12,32 +12,30 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Scanner) {
   'use strict';
 
-  const HARD_BLOCKED_NAMES = /^(?:\.env(?:\..+)?|id_rsa|id_ed25519|id_ecdsa|credentials\.json|service[-_]?account.*\.json)$/i;
-  const HARD_BLOCKED_EXTS = /\.(?:pem|key|pfx|p12|kdbx|jks|keystore|ovpn)$/i;
+  const HARD_BLOCKED_NAMES = /^(?:\.env(?:\..+)?|\.npmrc|\.pypirc|\.netrc|kubeconfig|id_rsa|id_ed25519|id_ecdsa|credentials\.json|service[-_]?account.*\.json|terraform\.tfstate(?:\.backup)?)$/i;
+  const HARD_BLOCKED_EXTS = /\.(?:pem|key|pfx|p12|ppk|kdbx|jks|keystore|ovpn|tfvars)$/i;
   const TEXT_SANITIZABLE_EXTS = /\.(?:txt|md|markdown|csv|tsv|json|jsonl|yaml|yml|sql|log|xml|html|htm|js|jsx|ts|tsx|py|rb|go|java|cs|php|sh|ps1|ini|conf|cfg|toml)$/i;
   const OOXML_EXTS = /\.(?:docx|xlsx|pptx)$/i;
 
   const MAX_TEXT_BYTES = 5 * 1024 * 1024; // 5 MB local fast scan
   const MAX_OOXML_BYTES = 12 * 1024 * 1024; // 12 MB Office doc scan
+  const MAX_UNCOMPRESSED_XML_BYTES = 25 * 1024 * 1024; // 25 MB ZIP-bomb memory guard
 
-  /** Decompress raw deflate bytes using Web DecompressionStream (browser) or zlib (Node) */
+  /** Decompress raw deflate bytes safely with backpressure-aware pipeThrough (no >64KB stream deadlock!) */
   async function inflateRawBytes(compressedBytes) {
     if (typeof DecompressionStream !== 'undefined') {
-      const ds = new DecompressionStream('deflate-raw');
-      const writer = ds.writable.getWriter();
-      writer.write(compressedBytes);
-      writer.close();
-      const buf = await new Response(ds.readable).arrayBuffer();
+      const stream = new Blob([compressedBytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const buf = await new Response(stream).arrayBuffer();
       return new Uint8Array(buf);
     }
     if (typeof require === 'function') {
       const zlib = require('zlib');
-      return new Uint8Array(zlib.inflateRawSync(Buffer.from(compressedBytes)));
+      return new Uint8Array(zlib.inflateRawSync(Buffer.from(compressedBytes), { maxOutputLength: MAX_UNCOMPRESSED_XML_BYTES }));
     }
     throw new Error('No raw deflate decompressor available');
   }
 
-  /** Extract readable XML text entries from an in-memory OOXML (.docx / .xlsx / .pptx) ZIP buffer */
+  /** Extract readable XML text entries (including comments, footnotes & speaker notes) from an OOXML ZIP buffer */
   async function extractOoxmlText(arrayBuffer) {
     const bytes = new Uint8Array(arrayBuffer);
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -55,14 +53,17 @@
     const totalEntries = view.getUint16(eocdOffset + 10, true);
     const cdOffset = view.getUint32(eocdOffset + 16, true);
     const dec = new TextDecoder('utf-8');
-    const targetXmlRe = /^(?:word\/document\.xml|word\/header\d*\.xml|word\/footer\d*\.xml|xl\/sharedStrings\.xml|xl\/worksheets\/sheet\d+\.xml|ppt\/slides\/slide\d+\.xml)$/i;
+    const targetXmlRe = /^(?:word\/(?:document|header\d*|footer\d*|comments|footnotes|endnotes)\.xml|xl\/(?:sharedStrings|comments\d*)\.xml|xl\/worksheets\/sheet\d+\.xml|ppt\/slides\/slide\d+\.xml|ppt\/notesSlides\/notesSlide\d+\.xml)$/i;
 
     let ptr = cdOffset;
+    let totalUncompressed = 0;
     const chunks = [];
     for (let e = 0; e < totalEntries && ptr + 46 <= bytes.length; e++) {
       if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      const gpFlags = view.getUint16(ptr + 8, true);
       const method = view.getUint16(ptr + 10, true);
       const compSize = view.getUint32(ptr + 20, true);
+      const uncompSize = view.getUint32(ptr + 24, true);
       const nameLen = view.getUint16(ptr + 28, true);
       const extraLen = view.getUint16(ptr + 30, true);
       const commentLen = view.getUint16(ptr + 32, true);
@@ -71,10 +72,16 @@
       ptr += 46 + nameLen + extraLen + commentLen;
 
       if (!targetXmlRe.test(entryName)) continue;
+      if ((gpFlags & 1) !== 0) throw new Error('Encrypted Office ZIP entry');
+      totalUncompressed += uncompSize;
+      if (uncompSize > MAX_UNCOMPRESSED_XML_BYTES || totalUncompressed > MAX_UNCOMPRESSED_XML_BYTES) {
+        throw new Error('Office XML exceeds 25 MB decompression safety cap');
+      }
       if (localHeaderOffset + 30 > bytes.length) continue;
       const lfNameLen = view.getUint16(localHeaderOffset + 26, true);
       const lfExtraLen = view.getUint16(localHeaderOffset + 28, true);
       const dataStart = localHeaderOffset + 30 + lfNameLen + lfExtraLen;
+      if (dataStart + compSize > bytes.length) throw new Error('Truncated Office ZIP entry');
       const compSlice = bytes.subarray(dataStart, dataStart + compSize);
 
       let xmlBytes = null;

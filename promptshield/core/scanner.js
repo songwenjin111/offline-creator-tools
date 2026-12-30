@@ -174,6 +174,32 @@
       re: /\bxox[baprs]-[A-Za-z0-9-]{12,120}\b/g
     },
     {
+      id: 'HUGGINGFACE_OR_AI_KEY',
+      category: 'SECRET',
+      tokenPrefix: 'API_KEY',
+      re: /\b(?:hf_[A-Za-z0-9]{30,90}|gsk_[A-Za-z0-9]{32,90}|pplx-[A-Za-z0-9]{32,90})\b/g
+    },
+    {
+      id: 'SENDGRID_OR_NPM_PYPI',
+      category: 'SECRET',
+      tokenPrefix: 'API_KEY',
+      re: /\b(?:SG\.[A-Za-z0-9_-]{16,64}\.[A-Za-z0-9_-]{24,80}|npm_[A-Za-z0-9]{36}|pypi-[A-Za-z0-9_-]{50,200})\b/g
+    },
+    {
+      id: 'WEBHOOK_SECRET_URL',
+      category: 'SECRET',
+      tokenPrefix: 'WEBHOOK',
+      re: /https:\/\/(?:hooks\.slack\.com\/services\/T[A-Z0-9]+\/B[A-Z0-9]+\/[A-Za-z0-9]+|discord(?:app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9_-]{24,120})/gi
+    },
+    {
+      id: 'BEARER_AUTH_HEADER',
+      category: 'SECRET',
+      tokenPrefix: 'BEARER_TOKEN',
+      re: /\bAuthorization\s*:\s*Bearer\s+([A-Za-z0-9._~+/-]{20,512})/gi,
+      extractSubgroup: 1,
+      validate: (val) => shannonEntropy(val) >= 3.5 && !/^(?:your_|example|placeholder|token|null|undefined)/i.test(val)
+    },
+    {
       id: 'JWT_TOKEN',
       category: 'SECRET',
       tokenPrefix: 'JWT',
@@ -301,10 +327,10 @@
       }
     }
 
-    // 2. Custom client terms / project codenames
+    // 2. Custom client terms / project codenames (supports comma, semicolon, and newline delimiters)
     const customTerms = Array.isArray(policy.customTerms)
       ? policy.customTerms
-      : String(policy.customTerms || '').split(',').map((s) => s.trim()).filter(Boolean);
+      : String(policy.customTerms || '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
 
     if (!disabledCategories.has('CLIENT_TERM')) {
       for (const term of customTerms) {
@@ -314,9 +340,13 @@
         let m;
         while ((m = re.exec(input)) !== null) {
           if (!m[0].length) { re.lastIndex++; continue; }
+          const start = m.index;
+          const end = start + m[0].length;
+          // Never re-match inside an existing [TOKEN_1] placeholder
+          if (input[start - 1] === '[' && input[end] === ']') continue;
           candidates.push({
-            start: m.index,
-            end: m.index + m[0].length,
+            start,
+            end,
             raw: m[0],
             category: 'CLIENT_TERM',
             ruleId: 'CUSTOM_CLIENT_TERM',
@@ -327,10 +357,12 @@
       }
     }
 
-    // 3. Custom tenant regex rules [{ name, pattern, flags, tokenPrefix }]
+    // 3. Custom tenant regex rules [{ name, pattern, flags, tokenPrefix }] with ReDoS safety guard
     const customRegexes = Array.isArray(policy.customRegexes) ? policy.customRegexes : [];
     for (const cr of customRegexes) {
-      if (!cr || !cr.pattern) continue;
+      if (!cr || !cr.pattern || String(cr.pattern).length > 400) continue;
+      // Reject catastrophic nested quantifiers like (a+)+ or (.*)*
+      if (/\([^()]*[+*][^()]*\)[+*{]/.test(String(cr.pattern))) continue;
       try {
         const flags = String(cr.flags || 'g').includes('g') ? String(cr.flags || 'g') : String(cr.flags || '') + 'g';
         const re = new RegExp(cr.pattern, flags);
@@ -339,13 +371,14 @@
         while ((m = re.exec(input)) !== null && guard < 5000) {
           guard++;
           if (!m[0].length) { re.lastIndex++; continue; }
+          if (input[m.index - 1] === '[' && input[m.index + m[0].length] === ']') continue;
           candidates.push({
             start: m.index,
             end: m.index + m[0].length,
             raw: m[0],
             category: 'CUSTOM_RULE',
             ruleId: cr.name || 'CUSTOM_REGEX',
-            tokenPrefix: (cr.tokenPrefix || 'CUSTOM').toUpperCase().replace(/[^A-Z0-9_]/g, ''),
+            tokenPrefix: (cr.tokenPrefix || 'CUSTOM').toUpperCase().replace(/[^A-Z0-9_]/g, '') || 'CUSTOM',
             severity: SEVERITY.CUSTOM_RULE
           });
         }
