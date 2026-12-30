@@ -278,17 +278,26 @@
   }
 
   async function verifyAuditChain(events) {
-    let expectedPrev = 'GENESIS';
+    if (!Array.isArray(events) || events.length === 0) {
+      return { valid: true, totalEvents: 0, headHash: 'GENESIS' };
+    }
+    const firstSeq = Number(events[0].seq);
+    if (!Number.isInteger(firstSeq) || firstSeq < 1) {
+      return { valid: false, brokenAtSeq: 1, reason: 'Invalid starting sequence number' };
+    }
+    let expectedPrev = firstSeq === 1 ? 'GENESIS' : events[0].prevHash;
+    let expectedSeq = firstSeq;
     for (let i = 0; i < events.length; i++) {
       const ev = events[i];
-      if (ev.prevHash !== expectedPrev || ev.seq !== i + 1) {
-        return { valid: false, brokenAtSeq: i + 1, reason: 'Broken prevHash or sequence link' };
+      if (ev.prevHash !== expectedPrev || ev.seq !== expectedSeq) {
+        return { valid: false, brokenAtSeq: expectedSeq, reason: 'Broken prevHash or sequence link' };
       }
       const recomputed = await buildAuditEvent(ev);
       if (recomputed.eventHash !== ev.eventHash) {
-        return { valid: false, brokenAtSeq: i + 1, reason: 'Event payload hash mismatch (tampered)' };
+        return { valid: false, brokenAtSeq: expectedSeq, reason: 'Event payload hash mismatch (tampered)' };
       }
       expectedPrev = ev.eventHash;
+      expectedSeq += 1;
     }
     return { valid: true, totalEvents: events.length, headHash: expectedPrev };
   }
