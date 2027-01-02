@@ -105,6 +105,14 @@
         <button type="button" id="btnSampleHtml" class="btn">HTML Table Sample</button>
         <button type="button" id="btnCopy" class="btn primary">Copy CSV</button>
         <button type="button" id="btnDl" class="btn">Download Excel .csv</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-left:auto;cursor:pointer;" title="Prefixes cells starting with =, +, -, @, tab, or CR with an apostrophe (') so Excel won't execute them as formulas.">
+          <input type="checkbox" id="chkFormulaGuard" checked>
+          <span>Guard Excel formulas (<code>'</code> prefix)</span>
+        </label>
+        <select id="selSpanMode" aria-label="Merged cells mode" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;">
+          <option value="blank">Merged cells: Blank</option>
+          <option value="repeat">Merged cells: Repeat</option>
+        </select>
       </div>
       <div class="grid">
         <div>
@@ -145,19 +153,94 @@
     const inEl = document.getElementById('inTable');
     const outEl = document.getElementById('outCsv');
     const stEl = document.getElementById('status');
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const chkFormulaGuard = document.getElementById('chkFormulaGuard');
+    const selSpanMode = document.getElementById('selSpanMode');
+    const FORMULA_TRIGGER_RE = /^[\t\r\n ]*[=+\-@]|^[\t\r]/;
+    const esc = (v) => {
+      let s = String(v ?? '');
+      if (chkFormulaGuard.checked && FORMULA_TRIGGER_RE.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+
+    function isNodeVisible(el) {
+      if (!el || el.nodeType !== 1) return false;
+      if (el.hidden || el.getAttribute('aria-hidden') === 'true') return false;
+      if (el.style && (el.style.display === 'none' || el.style.visibility === 'hidden')) return false;
+      return true;
+    }
+
+    function parseHtmlTable(tableEl, spanMode) {
+      const firstThead = [];
+      const body = [];
+      const tfoot = [];
+      let seenThead = false;
+      for (const child of Array.from(tableEl.children)) {
+        const tag = child.tagName;
+        if (tag === 'TR' && isNodeVisible(child)) {
+          body.push({ tr: child, section: 'TBODY' });
+        } else if ((tag === 'THEAD' || tag === 'TBODY' || tag === 'TFOOT') && isNodeVisible(child)) {
+          const useFirst = tag === 'THEAD' && !seenThead;
+          if (useFirst) seenThead = true;
+          const bucket = useFirst ? firstThead : (tag === 'TFOOT' ? tfoot : body);
+          for (const tr of Array.from(child.children)) {
+            if (tr.tagName === 'TR' && isNodeVisible(tr)) bucket.push({ tr, section: tag });
+          }
+        }
+      }
+      const rowEntries = [...firstThead, ...body, ...tfoot];
+      const grid = [];
+      const meta = [];
+      let maxCols = 0;
+
+      rowEntries.forEach(({ tr, section }, rIdx) => {
+        if (!grid[rIdx]) grid[rIdx] = [];
+        const hadCarry = grid[rIdx].some((v) => v !== undefined);
+        let cIdx = 0;
+        const cells = Array.from(tr.children).filter((c) => (c.tagName === 'TH' || c.tagName === 'TD') && isNodeVisible(c));
+        for (const cell of cells) {
+          while (grid[rIdx][cIdx] !== undefined) cIdx++;
+          const cs = Math.max(1, Math.min(20, parseInt(cell.getAttribute('colspan') || '1', 10) || 1));
+          const rs = Math.max(1, Math.min(50, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1));
+          const text = cell.textContent.replace(/\s+/g, ' ').trim();
+          for (let r = 0; r < rs; r++) {
+            if (!grid[rIdx + r]) grid[rIdx + r] = [];
+            for (let c = 0; c < cs; c++) {
+              if (grid[rIdx + r][cIdx + c] === undefined) {
+                grid[rIdx + r][cIdx + c] = (r === 0 && c === 0) || spanMode === 'repeat' ? text : '';
+              }
+            }
+          }
+          cIdx += cs;
+        }
+        meta[rIdx] = { section, allTh: cells.length > 0 && cells.every((c) => c.tagName === 'TH'), hadCarry };
+        if (grid[rIdx].length > maxCols) maxCols = grid[rIdx].length;
+      });
+
+      const out = [];
+      let headerRow = null;
+      for (let rIdx = 0; rIdx < grid.length; rIdx++) {
+        const row = Array.from({ length: maxCols }, (_, i) => grid[rIdx]?.[i] ?? '');
+        if (!row.some((v) => v !== '')) continue;
+        const m = meta[rIdx] || {};
+        if (!headerRow) {
+          if (m.section === 'THEAD' || m.allTh) headerRow = row;
+          out.push(row);
+          continue;
+        }
+        if (m.allTh && !m.hadCarry && row.every((v, i) => v === headerRow[i])) continue;
+        out.push(row);
+      }
+      return out;
+    }
 
     function parseInput(raw) {
       const t = raw.trim();
       if (!t) return [];
       if (/<table[\s>]/i.test(t) || /<tr[\s>]/i.test(t)) {
-        const doc = new DOMParser().parseFromString(t, 'text/html');
-        const rows = [];
-        doc.querySelectorAll('tr').forEach((tr) => {
-          const cells = [...tr.querySelectorAll('th, td')].map((c) => c.textContent.replace(/\s+/g, ' ').trim());
-          if (cells.length) rows.push(cells);
-        });
-        return rows;
+        const wrapped = /<table[\s>]/i.test(t) ? t : `<table>${t}</table>`;
+        const doc = new DOMParser().parseFromString(wrapped, 'text/html');
+        const tbl = doc.querySelector('table');
+        return tbl ? parseHtmlTable(tbl, selSpanMode.value) : [];
       }
       const rows = [];
       for (const line of t.split(/\r?\n/)) {
@@ -174,12 +257,15 @@
       const rows = parseInput(inEl.value);
       outEl.value = rows.map((r) => r.map(esc).join(',')).join('\r\n');
       const cols = rows.length ? Math.max(...rows.map((r) => r.length)) : 0;
+      const guardLabel = chkFormulaGuard.checked ? 'Formula guard ON' : 'Raw values (formula guard OFF)';
       stEl.textContent = rows.length
-        ? `Parsed ${rows.length} rows × ${cols} columns locally.`
+        ? `Parsed ${rows.length} rows × ${cols} columns locally · ${guardLabel} · UTF-8 BOM on download.`
         : 'Paste a Markdown table (| col |) or HTML <table> to convert.';
     }
 
     inEl.addEventListener('input', run);
+    chkFormulaGuard.addEventListener('change', run);
+    selSpanMode.addEventListener('change', run);
     document.getElementById('btnSampleMd').addEventListener('click', () => {
       inEl.value = '| Feature | Free | Pro |\n| --- | --- | --- |\n| Markdown Clip | Yes | Yes |\n| Table to CSV | Preview | Unlimited |\n| Batch ZIP | No | Yes |';
       run();
