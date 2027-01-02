@@ -182,10 +182,11 @@ Billing receipt sent to finance@studio.io</textarea>
       if (!lastMatches.length) return;
       const maxG = Math.max(0, ...lastMatches.map(x => x.groups.length));
       const hdr = ['Match', ...Array.from({ length: maxG }, (_, i) => `Group ${i + 1}`)];
-      const FORMULA_RE = /^[\t\r\n ]*[=+\-@]|^[\t\r]/;
+      const PLAIN_NUM_RE = /^[+-](?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?$|^[+-]\.\d+%?$/;
       const q = v => {
         let s = String(v ?? '');
-        if (FORMULA_RE.test(s)) s = "'" + s;
+        const t = s.replace(/^[\s\u00A0\uFEFF]+/, '');
+        if (/^[\t\r]/.test(s) || (t && (t[0] === '=' || t[0] === '@' || ((t[0] === '+' || t[0] === '-') && !PLAIN_NUM_RE.test(t))))) s = "'" + s;
         return `"${s.replace(/"/g, '""')}"`;
       };
       const csv = '\uFEFF' + [hdr.map(q).join(','), ...lastMatches.map(x => [x.match, ...Array.from({ length: maxG }, (_, i) => x.groups[i] ?? '')].map(q).join(','))].join('\r\n');

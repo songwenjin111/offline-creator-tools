@@ -131,9 +131,13 @@
         <button type="button" id="btnSampleHtml" class="btn">HTML Table Sample</button>
         <button type="button" id="btnCopy" class="btn primary">Copy CSV</button>
         <button type="button" id="btnDl" class="btn">Download Excel .csv</button>
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-left:auto;cursor:pointer;" title="Prefixes cells starting with =, +, -, @, tab, or CR with an apostrophe (') so Excel won't execute them as formulas.">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-left:auto;cursor:pointer;" title="Trims leading whitespace/tabs and prefixes formula-like cells (=, +, -, @, tab, CR) with an apostrophe (') while preserving plain signed numbers like -5 or -1,234.56.">
           <input type="checkbox" id="chkFormulaGuard" checked>
-          <span>Guard Excel formulas (<code>'</code> prefix)</span>
+          <span>Guard Excel formulas (keeps plain <code>-5</code>)</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;" title="Skips display:none / hidden rows in HTML tables by default. Uncheck to include collapsed rows.">
+          <input type="checkbox" id="chkSkipHidden" checked>
+          <span>Skip hidden rows</span>
         </label>
         <select id="selSpanMode" aria-label="Merged cells mode" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;">
           <option value="blank">Merged cells: Blank</option>
@@ -180,11 +184,19 @@
     const outEl = document.getElementById('outCsv');
     const stEl = document.getElementById('status');
     const chkFormulaGuard = document.getElementById('chkFormulaGuard');
+    const chkSkipHidden = document.getElementById('chkSkipHidden');
     const selSpanMode = document.getElementById('selSpanMode');
-    const FORMULA_TRIGGER_RE = /^[\t\r\n ]*[=+\-@]|^[\t\r]/;
+    const PLAIN_SIGNED_NUM_RE = /^[+-](?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?$|^[+-]\.\d+%?$/;
+    function needsFormulaGuard(s) {
+      if (!s) return false;
+      if (/^[\t\r]/.test(s)) return true;
+      const t = s.replace(/^[\s\u00A0\uFEFF]+/, '');
+      if (!t) return false;
+      return t[0] === '=' || t[0] === '@' || ((t[0] === '+' || t[0] === '-') && !PLAIN_SIGNED_NUM_RE.test(t));
+    }
     const esc = (v) => {
       let s = String(v ?? '');
-      if (chkFormulaGuard.checked && FORMULA_TRIGGER_RE.test(s)) s = "'" + s;
+      if (chkFormulaGuard.checked && needsFormulaGuard(s)) s = "'" + s;
       return `"${s.replace(/"/g, '""')}"`;
     };
 
@@ -195,12 +207,17 @@
       return true;
     }
 
-    function extractVisibleCellText(cell) {
+    function extractVisibleCellText(cell, includeHidden = false) {
       const clone = cell.cloneNode(true);
-      clone.querySelectorAll('[hidden], [aria-hidden="true"], script, style, template').forEach((n) => n.remove());
-      clone.querySelectorAll('[style]').forEach((n) => {
-        if (n.style.display === 'none' || n.style.visibility === 'hidden' || n.style.opacity === '0') n.remove();
-      });
+      clone.querySelectorAll('script, style, template').forEach((n) => n.remove());
+      if (!includeHidden) {
+        clone.querySelectorAll('[hidden], [aria-hidden="true"]').forEach((n) => n.remove());
+        clone.querySelectorAll('[style]').forEach((n) => {
+          if (n.style.display === 'none' || n.style.visibility === 'hidden' || n.style.opacity === '0') n.remove();
+        });
+      }
+      clone.querySelectorAll('br').forEach((br) => br.replaceWith(document.createTextNode(' ')));
+      clone.querySelectorAll('p, div, li, tr, td, th').forEach((blk) => blk.appendChild(document.createTextNode(' ')));
       return (clone.textContent || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
@@ -223,7 +240,7 @@
       return cells;
     }
 
-    function parseHtmlTable(tableEl, spanMode) {
+    function parseHtmlTable(tableEl, spanMode, includeHiddenRows = false) {
       const firstThead = [];
       const body = [];
       const tfoot = [];
@@ -231,16 +248,16 @@
       let groupCounter = 0;
       for (const child of Array.from(tableEl.children)) {
         const tag = child.tagName;
-        if (tag === 'TR' && isNodeVisible(child)) {
+        if (tag === 'TR' && (includeHiddenRows || isNodeVisible(child))) {
           body.push({ tr: child, section: 'TBODY', groupId: 0 });
-        } else if ((tag === 'THEAD' || tag === 'TBODY' || tag === 'TFOOT') && isNodeVisible(child)) {
+        } else if ((tag === 'THEAD' || tag === 'TBODY' || tag === 'TFOOT') && (includeHiddenRows || isNodeVisible(child))) {
           groupCounter += 1;
           const gid = groupCounter;
-          const useFirst = tag === 'THEAD' && !seenThead;
+          const useFirst = tag === 'THEAD' && !seenThead && isNodeVisible(child);
           if (useFirst) seenThead = true;
           const bucket = useFirst ? firstThead : (tag === 'TFOOT' ? tfoot : body);
           for (const tr of Array.from(child.children)) {
-            if (tr.tagName === 'TR' && isNodeVisible(tr)) bucket.push({ tr, section: tag, groupId: gid });
+            if (tr.tagName === 'TR' && (includeHiddenRows || isNodeVisible(tr))) bucket.push({ tr, section: tag, groupId: gid });
           }
         }
       }
@@ -253,23 +270,23 @@
         if (!grid[rIdx]) grid[rIdx] = [];
         const hadCarry = grid[rIdx].some((v) => v !== undefined);
         let cIdx = 0;
-        const cells = Array.from(tr.children).filter((c) => (c.tagName === 'TH' || c.tagName === 'TD') && isNodeVisible(c));
+        const cells = Array.from(tr.children).filter((c) => (c.tagName === 'TH' || c.tagName === 'TD') && (includeHiddenRows || isNodeVisible(c)));
         let remainingInGroup = 1;
         for (let k = rIdx + 1; k < rowEntries.length; k++) {
           if (rowEntries[k].groupId === groupId) remainingInGroup++;
           else break;
         }
+        const maxRs = Math.max(1, rowEntries.length - rIdx);
         for (const cell of cells) {
           while (grid[rIdx][cIdx] !== undefined) cIdx++;
           const rawCol = cell.getAttribute('colspan');
           const rawRow = cell.getAttribute('rowspan');
           const pCol = rawCol !== null ? parseInt(rawCol, 10) : 1;
           const pRow = rawRow !== null ? parseInt(rawRow, 10) : 1;
-          const cs = Math.max(1, Math.min(20, Number.isFinite(pCol) && pCol > 0 ? pCol : 1));
-          const rs = rawRow !== null && pRow === 0
-            ? Math.max(1, Math.min(50, remainingInGroup))
-            : Math.max(1, Math.min(50, Number.isFinite(pRow) && pRow > 0 ? pRow : 1));
-          const text = extractVisibleCellText(cell);
+          const cs = Math.max(1, Math.min(100, Number.isFinite(pCol) && pCol > 0 ? pCol : 1));
+          const reqRs = rawRow !== null && pRow === 0 ? remainingInGroup : (Number.isFinite(pRow) && pRow > 0 ? pRow : 1);
+          const rs = Math.max(1, Math.min(500, maxRs, reqRs));
+          const text = extractVisibleCellText(cell, includeHiddenRows);
           for (let r = 0; r < rs; r++) {
             if (!grid[rIdx + r]) grid[rIdx + r] = [];
             for (let c = 0; c < cs; c++) {
@@ -313,7 +330,7 @@
         const wrapped = /<table[\s>]/i.test(t) ? t : `<table>${t}</table>`;
         const doc = new DOMParser().parseFromString(wrapped, 'text/html');
         const tbl = doc.querySelector('table');
-        return tbl ? parseHtmlTable(tbl, selSpanMode.value) : [];
+        return tbl ? parseHtmlTable(tbl, selSpanMode.value, chkSkipHidden ? !chkSkipHidden.checked : false) : [];
       }
       const rows = [];
       for (const line of t.split(/\r?\n/)) {
@@ -340,6 +357,7 @@
 
     inEl.addEventListener('input', run);
     chkFormulaGuard.addEventListener('change', run);
+    if (chkSkipHidden) chkSkipHidden.addEventListener('change', run);
     selSpanMode.addEventListener('change', run);
     document.getElementById('btnSampleMd').addEventListener('click', () => {
       inEl.value = '| Feature | Free | Pro |\n| --- | --- | --- |\n| Markdown Clip | Yes | Yes |\n| Table to CSV | Preview | Unlimited |\n| Batch ZIP | No | Yes |';
