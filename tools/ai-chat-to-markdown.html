@@ -47,6 +47,43 @@
     .cta p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 58ch; }
     .cta-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  
+    html[data-theme="dark"] {
+      --bg: #080D19;
+      --surface: #10192D;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #233554;
+    }
+    html[data-theme="dark"] textarea,
+    html[data-theme="dark"] input[type="text"],
+    html[data-theme="dark"] input[type="number"],
+    html[data-theme="dark"] input[type="url"],
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] pre {
+      background: #0B1222 !important;
+      color: #F1F5F9 !important;
+      border-color: #263A5E !important;
+    }
+    html[data-theme="dark"] .btn:not(.primary) {
+      background: #16233D;
+      color: #E2E8F0;
+      border-color: #2A4068;
+    }
+    .oct-theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    textarea.oct-drop-hover {
+      outline: 2px dashed var(--accent) !important;
+      outline-offset: -3px;
+    }
   </style>
 </head>
 <body>
@@ -199,6 +236,56 @@ Copy code</textarea>
     });
     document.getElementById('btnPrint').addEventListener('click', openPrintView);
     formatChat();
+  </script>
+
+  <script>
+  (() => {
+    const root = document.documentElement;
+    const saved = localStorage.getItem('oct_theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    function applyTheme(t) {
+      root.setAttribute('data-theme', t);
+      const btn = document.getElementById('octThemeToggle');
+      if (btn) btn.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+    applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+
+    const nav = document.querySelector('.nav-links');
+    if (nav && !document.getElementById('octThemeToggle')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'octThemeToggle';
+      btn.className = 'oct-theme-btn';
+      btn.title = 'Toggle Dark / Light theme';
+      btn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️ Light' : '🌙 Dark';
+      btn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('oct_theme', next);
+        applyTheme(next);
+      });
+      nav.appendChild(btn);
+    }
+
+    // Enable drag-and-drop local file loading on editable textareas!
+    document.querySelectorAll('textarea:not([readonly])').forEach((ta) => {
+      ta.setAttribute('title', (ta.getAttribute('title') || '') + ' (Tip: Drag & drop any local text/code/CSV/JSON/SRT file here)');
+      ['dragenter', 'dragover'].forEach((ev) => {
+        ta.addEventListener(ev, (e) => { e.preventDefault(); ta.classList.add('oct-drop-hover'); });
+      });
+      ['dragleave', 'drop'].forEach((ev) => {
+        ta.addEventListener(ev, (e) => { e.preventDefault(); ta.classList.remove('oct-drop-hover'); });
+      });
+      ta.addEventListener('drop', async (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!f || f.size > 10 * 1024 * 1024) return;
+        try {
+          ta.value = await f.text();
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+          ta.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch (_err) {}
+      });
+    });
+  })();
   </script>
 </body>
 </html>

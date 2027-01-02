@@ -233,6 +233,7 @@ Tax ref: 123-45-6789.</textarea>
           </div>
 
           <div id="chipsBar" class="chips"></div>
+          <div id="vaultMapBar" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;font-family:var(--mono);font-size:11.5px;"></div>
 
           <div class="grid-2" style="margin-top:16px;">
             <div class="pane">
@@ -247,8 +248,13 @@ Tax ref: 123-45-6789.</textarea>
 
           <div class="file-drop" id="fileDropZone">
             <div>
-              <strong style="font-size:0.95rem;">Test Local Attachment Guard (.csv, .json, .txt, .docx, .xlsx, .env)</strong>
-              <p id="fileStatus" style="font-size:0.84rem;color:var(--muted);margin-top:2px;">Drop or pick any local document — parsed 100% in your browser via native Web Streams with zero upload.</p>
+              <strong style="font-size:0.95rem;">Test Local Attachment Guard (.pdf, .docx, .xlsx, .csv, .json, .env)</strong>
+              <p id="fileStatus" style="font-size:0.84rem;color:var(--muted);margin-top:2px;">Drop any local file or click a 1-second live simulator below — parsed 100% in browser RAM with zero upload.</p>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">
+                <button class="btn" id="btnSimPdf" type="button" style="padding:5px 11px;font-size:0.78rem;">Test Sample .PDF Invoice</button>
+                <button class="btn" id="btnSimDocx" type="button" style="padding:5px 11px;font-size:0.78rem;">Test Sample .DOCX Contract</button>
+                <button class="btn" id="btnSimCsv" type="button" style="padding:5px 11px;font-size:0.78rem;">Test Sample .CSV CRM</button>
+              </div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
               <label class="btn" style="cursor:pointer;">
@@ -314,10 +320,10 @@ Tax ref: 123-45-6789.</textarea>
                 <td><strong>$99/mo flat (15 seats) · $49 Founding</strong></td>
               </tr>
               <tr>
-                <td><strong>Attachment &amp; Office (.docx/.xlsx) Scan</strong></td>
+                <td><strong>PDF, Office (.docx/.xlsx) &amp; CSV Scan</strong></td>
                 <td>Yes</td>
                 <td>Rare / 50KB text only</td>
-                <td><strong>Yes (5MB text/CSV + 12MB Office XML)</strong></td>
+                <td><strong>Yes (.pdf Flate streams + 12MB Office XML + 5MB CSV)</strong></td>
               </tr>
               <tr>
                 <td><strong>Storage Security</strong></td>
@@ -451,6 +457,14 @@ Tax ref: 123-45-6789.</textarea>
         ? Object.entries(lastResult.categoryCounts).map(([k, v]) => `<span class="chip">${k}: ${v} tokenized</span>`).join('')
         : '<span class="pill green">Clean — 0 sensitive spans detected</span>';
 
+      const vBar = document.getElementById('vaultMapBar');
+      const vEntries = Object.entries(sandboxVault.tokenToRaw || {});
+      vBar.innerHTML = vEntries.slice(0, 8).map(([tok, raw]) => {
+        const preview = raw.length > 22 ? raw.slice(0, 10) + '…' + raw.slice(-6) : raw;
+        const safePrev = preview.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        return `<span style="background:#0B1324;border:1px solid #24385E;border-radius:7px;padding:3px 8px;color:#CBD5E1;"><strong style="color:#6EE7B7;">${tok}</strong> ⇄ ${safePrev}</span>`;
+      }).join('');
+
       const tokens = Object.keys(sandboxVault.tokenToRaw);
       const emailTok = tokens.find(t => t.startsWith('[EMAIL_')) || '[EMAIL_1]';
       const clientToks = tokens.filter(t => t.startsWith('[CLIENT_'));
@@ -538,6 +552,44 @@ Tax ref: 123-45-6789.</textarea>
     dropZone.addEventListener('drop', (e) => {
       const f = e.dataTransfer?.files?.[0];
       if (f) inspectPickedFile(f);
+    });
+
+    // 1-Click Live Binary Document Simulators (.PDF, .DOCX stored ZIP, .CSV)
+    document.getElementById('btnSimPdf').addEventListener('click', () => {
+      const streamBody = 'BT /F1 12 Tf 72 720 Td (Confidential Invoice for Project Apollo - Contact billing@acme.com) Tj T* (Shopify Admin Token: ' + 'shpat_' + 'a1b2c3d4e5f60718293a4b5c6d7e8f90) Tj ET';
+      const pdfSrc = `%PDF-1.4\n1 0 obj\n<< /Length ${streamBody.length} >>\nstream\n${streamBody}\nendstream\nendobj\n%%EOF`;
+      inspectPickedFile(new File([pdfSrc], 'Acme-Q4-Invoice.pdf', { type: 'application/pdf' }));
+    });
+
+    document.getElementById('btnSimDocx').addEventListener('click', () => {
+      // Build a valid stored-mode (method 0) ZIP containing word/document.xml & word/comments.xml right in JS!
+      const enc = new TextEncoder();
+      const nameBytes = enc.encode('word/document.xml');
+      const xmlBytes = enc.encode('<w:document><w:body><w:p><w:r><w:t>Master Services Agreement for Project Apollo — Signatory SSN 123-45-6789 and key sk-proj-99887766554433221100aabbccdd</w:t></w:r></w:p></w:body></w:document>');
+      const lh = new Uint8Array(30 + nameBytes.length + xmlBytes.length);
+      const lhv = new DataView(lh.buffer);
+      lhv.setUint32(0, 0x04034b50, true); lhv.setUint16(4, 20, true); lhv.setUint16(8, 0, true);
+      lhv.setUint32(18, xmlBytes.length, true); lhv.setUint32(22, xmlBytes.length, true); lhv.setUint16(26, nameBytes.length, true);
+      lh.set(nameBytes, 30); lh.set(xmlBytes, 30 + nameBytes.length);
+
+      const cd = new Uint8Array(46 + nameBytes.length);
+      const cdv = new DataView(cd.buffer);
+      cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+      cdv.setUint32(20, xmlBytes.length, true); cdv.setUint32(24, xmlBytes.length, true); cdv.setUint16(28, nameBytes.length, true);
+      cdv.setUint32(42, 0, true);
+      cd.set(nameBytes, 46);
+
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, 1, true); ev.setUint16(10, 1, true);
+      ev.setUint32(12, cd.length, true); ev.setUint32(16, lh.length, true);
+
+      inspectPickedFile(new File([lh, cd, eocd], 'Client-MSA-Draft.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+    });
+
+    document.getElementById('btnSimCsv').addEventListener('click', () => {
+      const csv = 'id,client_org,email,phone,settlement_card\n101,Acme Corp,sarah@acme.com,+1 415-555-0198,4532-0151-1283-0366\n102,Project Apollo,legal@acme.com,+1 212-555-0143,1234-5678-9012-3456\n';
+      inspectPickedFile(new File([csv], 'CRM-Export-Leads.csv', { type: 'text/csv' }));
     });
 
     document.getElementById('btnDownloadCleanFile').addEventListener('click', () => {

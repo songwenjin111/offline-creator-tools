@@ -16,23 +16,158 @@
   const HARD_BLOCKED_EXTS = /\.(?:pem|key|pfx|p12|ppk|kdbx|jks|keystore|ovpn|tfvars)$/i;
   const TEXT_SANITIZABLE_EXTS = /\.(?:txt|md|markdown|csv|tsv|json|jsonl|yaml|yml|sql|log|xml|html|htm|js|jsx|ts|tsx|py|rb|go|java|cs|php|sh|ps1|ini|conf|cfg|toml)$/i;
   const OOXML_EXTS = /\.(?:docx|xlsx|pptx)$/i;
+  const PDF_EXT = /\.pdf$/i;
 
   const MAX_TEXT_BYTES = 5 * 1024 * 1024; // 5 MB local fast scan
-  const MAX_OOXML_BYTES = 12 * 1024 * 1024; // 12 MB Office doc scan
-  const MAX_UNCOMPRESSED_XML_BYTES = 25 * 1024 * 1024; // 25 MB ZIP-bomb memory guard
+  const MAX_OOXML_BYTES = 12 * 1024 * 1024; // 12 MB Office & PDF doc scan
+  const MAX_UNCOMPRESSED_XML_BYTES = 25 * 1024 * 1024; // 25 MB ZIP/Flate-bomb memory guard
 
-  /** Decompress raw deflate bytes safely with backpressure-aware pipeThrough (no >64KB stream deadlock!) */
-  async function inflateRawBytes(compressedBytes) {
+  /** Decompress raw deflate or zlib deflate bytes safely with backpressure-aware pipeThrough */
+  async function inflateBytes(compressedBytes, format = 'deflate-raw') {
     if (typeof DecompressionStream !== 'undefined') {
-      const stream = new Blob([compressedBytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const stream = new Blob([compressedBytes]).stream().pipeThrough(new DecompressionStream(format));
       const buf = await new Response(stream).arrayBuffer();
       return new Uint8Array(buf);
     }
     if (typeof require === 'function') {
       const zlib = require('zlib');
-      return new Uint8Array(zlib.inflateRawSync(Buffer.from(compressedBytes), { maxOutputLength: MAX_UNCOMPRESSED_XML_BYTES }));
+      const fn = format === 'deflate' ? zlib.inflateSync : zlib.inflateRawSync;
+      return new Uint8Array(fn(Buffer.from(compressedBytes), { maxOutputLength: MAX_UNCOMPRESSED_XML_BYTES }));
     }
-    throw new Error('No raw deflate decompressor available');
+    throw new Error('No deflate decompressor available');
+  }
+
+  function inflateRawBytes(compressedBytes) {
+    return inflateBytes(compressedBytes, 'deflate-raw');
+  }
+
+  /** Decode PDF literal string escapes (\n, \r, \t, \(, \), \\, and \ddd octal) */
+  function decodePdfLiteral(str) {
+    let out = '';
+    for (let i = 0; i < str.length; i++) {
+      const c = str[i];
+      if (c !== '\\') {
+        out += c;
+        continue;
+      }
+      const next = str[++i];
+      if (next === undefined) break;
+      if (next === 'n') out += '\n';
+      else if (next === 'r') out += '\r';
+      else if (next === 't') out += '\t';
+      else if (next >= '0' && next <= '7') {
+        let oct = next;
+        if (str[i + 1] >= '0' && str[i + 1] <= '7') oct += str[++i];
+        if (str[i + 1] >= '0' && str[i + 1] <= '7') oct += str[++i];
+        out += String.fromCharCode(parseInt(oct, 8));
+      } else {
+        out += next;
+      }
+    }
+    return out;
+  }
+
+  /** Extract text tokens from a decompressed PDF content stream or uncompressed page stream */
+  function parsePdfTextOperators(latinStr) {
+    const parts = [];
+    // 1. Parenthesized strings (...) used in Tj and TJ arrays
+    let i = 0;
+    const n = latinStr.length;
+    while (i < n) {
+      if (latinStr[i] === '(') {
+        let depth = 1;
+        let j = i + 1;
+        let buf = '';
+        while (j < n && depth > 0) {
+          const ch = latinStr[j];
+          if (ch === '\\') {
+            buf += ch + (latinStr[j + 1] || '');
+            j += 2;
+            continue;
+          }
+          if (ch === '(') depth++;
+          else if (ch === ')') {
+            depth--;
+            if (depth === 0) break;
+          }
+          buf += ch;
+          j++;
+        }
+        const decoded = decodePdfLiteral(buf);
+        if (decoded.trim()) parts.push(decoded);
+        i = j + 1;
+      } else if (latinStr[i] === '<' && latinStr[i + 1] !== '<') {
+        // 2. Hex strings <FEFF0041...> (UTF-16BE or ASCII hex)
+        const close = latinStr.indexOf('>', i + 1);
+        if (close !== -1 && close - i <= 4096) {
+          const hex = latinStr.slice(i + 1, close).replace(/\s+/g, '');
+          if (/^[0-9A-Fa-f]{4,}$/.test(hex) && hex.length % 2 === 0) {
+            if (hex.toUpperCase().startsWith('FEFF') && hex.length % 4 === 0) {
+              let u16 = '';
+              for (let k = 4; k < hex.length; k += 4) {
+                u16 += String.fromCharCode(parseInt(hex.slice(k, k + 4), 16));
+              }
+              if (u16.trim()) parts.push(u16);
+            }
+          }
+          i = close + 1;
+        } else {
+          i++;
+        }
+      } else {
+        i++;
+      }
+    }
+    return parts.join(' ');
+  }
+
+  /** Zero-dependency in-memory PDF text extractor supporting uncompressed & /FlateDecode streams */
+  async function extractPdfText(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const latin = new TextDecoder('latin1').decode(bytes);
+    if (!latin.startsWith('%PDF-')) throw new Error('Invalid PDF header');
+    if (/\/Encrypt\b/.test(latin)) throw new Error('Password-encrypted PDF');
+
+    const chunks = [];
+    let totalOut = 0;
+    const streamRe = /<<([\s\S]*?)>>\s*stream\r?\n/g;
+    let m;
+    while ((m = streamRe.exec(latin)) !== null) {
+      const dict = m[1];
+      const dataStart = m.index + m[0].length;
+      const endIdx = latin.indexOf('endstream', dataStart);
+      if (endIdx === -1) break;
+      let dataEnd = endIdx;
+      if (latin[dataEnd - 1] === '\n') dataEnd--;
+      if (latin[dataEnd - 1] === '\r') dataEnd--;
+      if (dataEnd <= dataStart) continue;
+
+      // Skip raw image streams (/Subtype /Image)
+      if (/\/Subtype\s*\/Image\b/.test(dict)) continue;
+
+      const rawSlice = bytes.subarray(dataStart, dataEnd);
+      let streamStr = '';
+      if (/\/FlateDecode\b/.test(dict)) {
+        let inflated = null;
+        try {
+          inflated = await inflateBytes(rawSlice, 'deflate');
+        } catch (_e1) {
+          try { inflated = await inflateBytes(rawSlice, 'deflate-raw'); } catch (_e2) {}
+        }
+        if (!inflated) continue;
+        totalOut += inflated.byteLength;
+        if (totalOut > MAX_UNCOMPRESSED_XML_BYTES) throw new Error('PDF exceeds 25 MB decompression safety cap');
+        streamStr = new TextDecoder('latin1').decode(inflated);
+      } else if (!/\/Filter\b/.test(dict)) {
+        streamStr = latin.slice(dataStart, dataEnd);
+      }
+
+      if (streamStr && (streamStr.includes('(') || streamStr.includes('<FEFF') || streamStr.includes('BT'))) {
+        const extracted = parsePdfTextOperators(streamStr);
+        if (extracted.trim()) chunks.push(extracted.trim());
+      }
+    }
+    return chunks.join('\n');
   }
 
   /** Extract readable XML text entries (including comments, footnotes & speaker notes) from an OOXML ZIP buffer */
@@ -240,6 +375,73 @@
       }
     }
 
+    // 4. Local PDF files (.pdf) — decompress /FlateDecode streams & inspect text layer in RAM!
+    if (PDF_EXT.test(name) || fileLike?.type === 'application/pdf') {
+      if (size > MAX_OOXML_BYTES) {
+        return {
+          decision: 'WARN_UNSCANNED',
+          reason: `PDF "${name}" exceeds 12 MB local scan cap.`,
+          fileName: name,
+          totalRedacted: 0,
+          categoryCounts: {},
+          canSanitizeCopy: false,
+          sanitizedContent: null,
+          vault: existingVault || Scanner.createEmptyVault()
+        };
+      }
+      try {
+        const buf = await fileLike.arrayBuffer();
+        const pdfText = await extractPdfText(buf);
+        if (!pdfText.trim()) {
+          return {
+            decision: 'WARN_UNSCANNED',
+            reason: `Image/scanned PDF "${name}" has no extractable text layer — verify manually before uploading.`,
+            fileName: name,
+            totalRedacted: 0,
+            categoryCounts: {},
+            canSanitizeCopy: false,
+            sanitizedContent: null,
+            vault: existingVault || Scanner.createEmptyVault()
+          };
+        }
+        const res = Scanner.scrubWithVault(pdfText, policy, existingVault);
+        if (res.totalRedacted === 0) {
+          return {
+            decision: 'ALLOW',
+            reason: `Scanned PDF text streams inside "${name}" locally — clean.`,
+            fileName: name,
+            totalRedacted: 0,
+            categoryCounts: {},
+            canSanitizeCopy: false,
+            sanitizedContent: null,
+            vault: res.vault
+          };
+        }
+        return {
+          decision: 'BLOCK',
+          reason: `Blocked PDF "${name}": detected ${res.totalRedacted} sensitive item(s) (${Object.keys(res.categoryCounts).join(', ')}) inside PDF text streams.`,
+          fileName: name,
+          totalRedacted: res.totalRedacted,
+          categoryCounts: res.categoryCounts,
+          canSanitizeCopy: true,
+          sanitizedContent: res.sanitizedText,
+          sanitizedFileName: name.replace(PDF_EXT, '.sanitized.txt'),
+          vault: res.vault
+        };
+      } catch (err) {
+        return {
+          decision: 'WARN_UNSCANNED',
+          reason: `Could not inspect PDF "${name}" locally: ${err.message}`,
+          fileName: name,
+          totalRedacted: 0,
+          categoryCounts: {},
+          canSanitizeCopy: false,
+          sanitizedContent: null,
+          vault: existingVault || Scanner.createEmptyVault()
+        };
+      }
+    }
+
     return {
       decision: 'ALLOW',
       reason: 'Binary media/unstructured format passed.',
@@ -311,6 +513,7 @@
 
   return {
     extractOoxmlText,
+    extractPdfText,
     inspectAttachment,
     sha256Hex,
     buildAuditEvent,

@@ -186,6 +186,19 @@
       re: /\b(?:SG\.[A-Za-z0-9_-]{16,64}\.[A-Za-z0-9_-]{24,80}|npm_[A-Za-z0-9]{36}|pypi-[A-Za-z0-9_-]{50,200})\b/g
     },
     {
+      id: 'AGENCY_ECOM_SAAS_TOKENS',
+      category: 'SECRET',
+      tokenPrefix: 'API_KEY',
+      re: /\b(?:shpat_[a-fA-F0-9]{32}|shpca_[a-fA-F0-9]{32}|shpss_[a-fA-F0-9]{32}|sbp_[a-f0-9]{40}|lin_api_[A-Za-z0-9]{32,64}|r8_[A-Za-z0-9]{30,64}|dapi[a-f0-9]{32})\b/g
+    },
+    {
+      id: 'AZURE_STORAGE_ACCOUNT_KEY',
+      category: 'SECRET',
+      tokenPrefix: 'AZURE_KEY',
+      re: /\bAccountKey=([A-Za-z0-9+/]{40,100}={0,2})/g,
+      extractSubgroup: 1
+    },
+    {
       id: 'WEBHOOK_SECRET_URL',
       category: 'SECRET',
       tokenPrefix: 'WEBHOOK',
