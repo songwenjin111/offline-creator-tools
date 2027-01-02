@@ -174,12 +174,21 @@ Contact team@example.com or hello@acme.dev for demos.</textarea>
     inEl.addEventListener('input', extract);
     document.getElementById('btnCopy').addEventListener('click', async () => {
       if (!outEl.value) return;
-      await navigator.clipboard.writeText(outEl.value);
-      stEl.textContent = 'Copied results to clipboard.';
+      try {
+        await navigator.clipboard.writeText(outEl.value);
+        stEl.textContent = 'Copied results to clipboard.';
+      } catch (_e) {
+        stEl.textContent = 'Could not access clipboard. Copy directly from the results box.';
+      }
     });
     document.getElementById('btnCsv').addEventListener('click', () => {
       if (!lastItems.length) return;
-      const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+      const FORMULA_RE = /^[\t\r\n ]*[=+\-@]|^[\t\r]/;
+      const esc = v => {
+        let s = String(v ?? '');
+        if (FORMULA_RE.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
       const csv = '\uFEFF' + [esc(mode.toUpperCase()), ...lastItems.map(esc)].join('\r\n');
       const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       const a = document.createElement('a');

@@ -106,6 +106,10 @@
         <button type="button" class="btn" data-act="minify">Minify JSON</button>
         <button type="button" id="btnCopy" class="btn">Copy Output</button>
         <button type="button" id="btnDl" class="btn">Download File</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-left:auto;cursor:pointer;" title="Prefixes CSV cells starting with =, +, -, @, tab, or CR with an apostrophe (') so Excel won't execute them as formulas.">
+          <input type="checkbox" id="chkFormulaGuard" checked>
+          <span>Guard Excel formulas (<code>'</code> prefix)</span>
+        </label>
       </div>
       <div class="grid">
         <div>
@@ -162,10 +166,21 @@
       return out;
     }
 
+    const chkFormulaGuard = document.getElementById('chkFormulaGuard');
+    const FORMULA_TRIGGER_RE = /^[\t\r\n ]*[=+\-@]|^[\t\r]/;
+    let lastRawOut = '';
+
     function toCsv(parsed) {
-      const rows = (Array.isArray(parsed) ? parsed : [parsed]).map(r => flatten(r));
+      const list = Array.isArray(parsed) ? parsed : [parsed];
+      if (!list.length) return '';
+      const rows = list.map(r => flatten(r));
       const headers = [...new Set(rows.flatMap(r => Object.keys(r)))];
-      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const guard = chkFormulaGuard ? chkFormulaGuard.checked : true;
+      const esc = v => {
+        let s = String(v ?? '');
+        if (guard && FORMULA_TRIGGER_RE.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
       return [headers.map(esc).join(','), ...rows.map(r => headers.map(h => esc(r[h])).join(','))].join('\r\n');
     }
 
@@ -196,12 +211,15 @@
     function run() {
       try {
         const parsed = JSON.parse(inEl.value);
-        if (mode === 'csv') outEl.value = toCsv(parsed);
-        else if (mode === 'ts') outEl.value = toTs(parsed);
-        else if (mode === 'pretty') outEl.value = JSON.stringify(parsed, null, 2);
-        else outEl.value = JSON.stringify(parsed);
-        stEl.textContent = `Valid JSON · Converted to ${mode.toUpperCase()} locally.`;
+        if (mode === 'csv') lastRawOut = toCsv(parsed);
+        else if (mode === 'ts') lastRawOut = toTs(parsed);
+        else if (mode === 'pretty') lastRawOut = JSON.stringify(parsed, null, 2);
+        else lastRawOut = JSON.stringify(parsed);
+        outEl.value = lastRawOut;
+        const extra = mode === 'csv' ? (chkFormulaGuard.checked ? ' · Formula guard ON · UTF-8 BOM + CRLF' : ' · Raw CSV · UTF-8 BOM + CRLF') : '';
+        stEl.textContent = `Valid JSON · Converted to ${mode.toUpperCase()} locally${extra}.`;
       } catch (e) {
+        lastRawOut = '';
         outEl.value = '';
         stEl.textContent = `JSON error: ${e.message}`;
       }
@@ -215,16 +233,22 @@
       });
     });
     inEl.addEventListener('input', run);
+    if (chkFormulaGuard) chkFormulaGuard.addEventListener('change', run);
     document.getElementById('btnCopy').addEventListener('click', async () => {
-      if (!outEl.value) return;
-      await navigator.clipboard.writeText(outEl.value);
-      stEl.textContent = 'Copied output to clipboard.';
+      if (!lastRawOut) return;
+      try {
+        await navigator.clipboard.writeText(lastRawOut);
+        stEl.textContent = 'Copied output to clipboard.';
+      } catch (_e) {
+        stEl.textContent = 'Could not access clipboard. Copy directly from the output box.';
+      }
     });
     document.getElementById('btnDl').addEventListener('click', () => {
-      if (!outEl.value) return;
+      if (!lastRawOut) return;
       const ext = mode === 'csv' ? 'csv' : mode === 'ts' ? 'ts' : 'json';
+      const mime = mode === 'csv' ? 'text/csv;charset=utf-8' : mode === 'ts' ? 'text/plain;charset=utf-8' : 'application/json;charset=utf-8';
       const prefix = mode === 'csv' ? '\uFEFF' : '';
-      const u = URL.createObjectURL(new Blob([prefix + outEl.value], { type: 'text/plain;charset=utf-8' }));
+      const u = URL.createObjectURL(new Blob([prefix + lastRawOut], { type: mime }));
       const a = document.createElement('a');
       a.href = u;
       a.download = `converted.${ext}`;

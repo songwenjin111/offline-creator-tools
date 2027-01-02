@@ -14,7 +14,7 @@
 
   const HARD_BLOCKED_NAMES = /^(?:\.env(?:\..+)?|\.npmrc|\.pypirc|\.netrc|kubeconfig|id_rsa|id_ed25519|id_ecdsa|credentials\.json|service[-_]?account.*\.json|terraform\.tfstate(?:\.backup)?)$/i;
   const HARD_BLOCKED_EXTS = /\.(?:pem|key|pfx|p12|ppk|kdbx|jks|keystore|ovpn|tfvars)$/i;
-  const TEXT_SANITIZABLE_EXTS = /\.(?:txt|md|markdown|csv|tsv|json|jsonl|yaml|yml|sql|log|xml|html|htm|js|jsx|ts|tsx|py|rb|go|java|cs|php|sh|ps1|ini|conf|cfg|toml)$/i;
+  const TEXT_SANITIZABLE_EXTS = /\.(?:txt|md|markdown|csv|tsv|json|jsonl|yaml|yml|sql|log|xml|svg|html|htm|js|jsx|ts|tsx|py|rb|go|java|cs|php|sh|ps1|ini|conf|cfg|toml)$/i;
   const OOXML_EXTS = /\.(?:docx|xlsx|pptx)$/i;
   const PDF_EXT = /\.pdf$/i;
 
@@ -263,7 +263,7 @@
     }
 
     // 2. Plain-text & structured data files (can auto-generate a scrubbed replacement file!)
-    if (TEXT_SANITIZABLE_EXTS.test(name) || /^text\//i.test(fileLike?.type || '')) {
+    if (TEXT_SANITIZABLE_EXTS.test(name) || /^text\//i.test(fileLike?.type || '') || /svg\+xml/i.test(fileLike?.type || '')) {
       if (size > MAX_TEXT_BYTES) {
         return {
           decision: 'WARN_UNSCANNED',

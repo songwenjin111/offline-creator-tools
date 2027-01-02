@@ -182,7 +182,12 @@ Billing receipt sent to finance@studio.io</textarea>
       if (!lastMatches.length) return;
       const maxG = Math.max(0, ...lastMatches.map(x => x.groups.length));
       const hdr = ['Match', ...Array.from({ length: maxG }, (_, i) => `Group ${i + 1}`)];
-      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const FORMULA_RE = /^[\t\r\n ]*[=+\-@]|^[\t\r]/;
+      const q = v => {
+        let s = String(v ?? '');
+        if (FORMULA_RE.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
       const csv = '\uFEFF' + [hdr.map(q).join(','), ...lastMatches.map(x => [x.match, ...Array.from({ length: maxG }, (_, i) => x.groups[i] ?? '')].map(q).join(','))].join('\r\n');
       const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       const a = document.createElement('a'); a.href = u; a.download = 'regex-matches.csv'; a.click();
