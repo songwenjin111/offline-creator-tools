@@ -1,10 +1,35 @@
-# Offline Creator Tools — 22 Free Local Browser Utilities & 10 Privacy-First Extensions
+# Offline Creator Tools — PromptShield AI DLP, 22 Free Local Utilities & 11 MV3 Extensions
 
 > **100% browser-local utilities & zero-dependency Manifest V3 extensions.** Zero cloud uploads, zero accounts, zero tracking.
 
+- 🛡️ **PromptShield B2B AI DLP Live Sandbox**: https://songwenjin111.github.io/offline-creator-tools/promptshield/
 - 🌐 **Live 22 Free Offline Tools Portal**: https://songwenjin111.github.io/offline-creator-tools/
 - 🤖 **AI Search Index (`llms.txt`)**: https://songwenjin111.github.io/offline-creator-tools/llms.txt
 - 🗺️ **Sitemap**: https://songwenjin111.github.io/offline-creator-tools/sitemap.xml
+
+---
+
+## Flagship B2B AI Data Protection & Governance (For 5–50 Person Teams)
+
+- **PromptShield — Local AI DLP & Governance Guard**: Capture-phase RAM prompt & `.pdf`/`.docx`/`.xlsx`/`.csv`/`.svg` attachment scrubber across ChatGPT, Claude, Gemini, DeepSeek, Copilot & Perplexity, with reversible on-screen token restoration and SHA-256 governance attestation PDFs.
+  - ✅ [Install Free Evaluation on Microsoft Edge](https://microsoftedge.microsoft.com/addons/detail/hlbcelnangnidifoccnbaonjfalnpife) · [Try Live Browser Sandbox](https://songwenjin111.github.io/offline-creator-tools/promptshield/) · [Founding Team Shield ($49/mo for 15 Seats)](https://1236493566956.gumroad.com/l/promptshield)
+
+---
+
+## Privacy-First Microsoft Edge & Chrome MV3 Extensions
+
+1. **ClipClean** — Web to Markdown & HTML Table to Excel-Safe CSV: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk) · [Pro Key](https://1236493566956.gumroad.com/l/ndthpx/LAUNCH50)
+2. **ChatExport** — Export ChatGPT, Gemini, Claude & DeepSeek Chats to Markdown, HTML & Light PDF: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/lnnojkjpbbcmigcoepmfpiikdnoocaee) · [Pro Key](https://1236493566956.gumroad.com/l/opspn/LAUNCH50)
+3. **AssetSnap** — Webpage Colors, Fonts, HD Images & Inline SVG Batch Downloader: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/japfigokehemgfceimbdhldopbbkmijk) · [Pro Key](https://1236493566956.gumroad.com/l/ttytd/LAUNCH50)
+4. **TabVault** — Local Tab & Session Workspace Manager: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/bannonjepphkgioipoigmgfkehgkngfg) · [Pro Key](https://1236493566956.gumroad.com/l/zmlhso/LAUNCH50)
+5. **QuickQR** — Offline ISO 18004 QR Generator & Webpage Link/Email CSV Extractor: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/pipjbhcnlahcebkmcpchgceeabcfofjj) · [Pro Key](https://1236493566956.gumroad.com/l/ymlofx/LAUNCH50)
+6. **JsonLens** — Local JSON Tree Viewer, Structural Diff & CSV/TypeScript/YAML Converter: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/fjbfmijgegdjbbebdkfkpilbjebhanke) · [Pro Key](https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50)
+7. **SnapNote** — 4-Color Webpage Highlighter, Margin Notes & Obsidian Markdown Notebook: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/bedbmfgbjalbpelhadobkcpkadfmfeki) · [Pro Key](https://1236493566956.gumroad.com/l/auhgp/LAUNCH50)
+8. **PromptVault** — Local AI Prompt Library & `{{Variable}}` Form Injector: [Pro Key & Offline Pack](https://1236493566956.gumroad.com/l/kxvtkx/LAUNCH50)
+9. **ReadEase** — Distraction-Free Reader Mode & Clean Print/PDF (100% Free): ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/kgacclnadidhihlpfimjdamfpnncakcc)
+10. **FocusGrid** — Offline Pomodoro Timer, Daily Priorities & Quick Scratchpad (100% Free): ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/bkbcgnkaoganjldpelbhgnclgleoocco)
+
+🎁 **All-in-One 8 Extensions Pro Bundle (Save 62% + extra 50% off with `LAUNCH50`)**: https://1236493566956.gumroad.com/l/cfkfow/LAUNCH50
 
 ---
 
@@ -34,20 +59,3 @@
 | **Links & QR** | Offline ISO 18004 QR Code Generator (PNG & SVG) | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/qr-generator.html) |
 | **Links & QR** | Bulk URL, Domain & Email Extractor to Excel CSV | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/url-email-extractor.html) |
 | **Marketing** | Bulk UTM Campaign Link Builder & CSV Exporter | [Open](https://songwenjin111.github.io/offline-creator-tools/tools/utm-link-builder.html) |
-
----
-
-## Privacy-First Microsoft Edge & Chrome MV3 Extensions
-
-1. **ClipClean** — Web to Markdown & HTML Table to Excel CSV: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/dfkfdlcncfocghoajabadeicjbmfilnk) · [Pro Key](https://1236493566956.gumroad.com/l/ndthpx/LAUNCH50)
-2. **ChatExport** — Export ChatGPT, Gemini, Claude & DeepSeek Chats to Markdown & PDF: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/lnnojkjpbbcmigcoepmfpiikdnoocaee) · [Pro Key](https://1236493566956.gumroad.com/l/opspn/LAUNCH50)
-3. **AssetSnap** — Webpage Colors, Fonts, HD Images & Inline SVG Downloader: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/japfigokehemgfceimbdhldopbbkmijk) · [Pro Key](https://1236493566956.gumroad.com/l/ttytd/LAUNCH50)
-4. **TabVault** — Local Tab & Session Workspace Manager: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/bannonjepphkgioipoigmgfkehgkngfg) · [Pro Key](https://1236493566956.gumroad.com/l/zmlhso/LAUNCH50)
-5. **QuickQR** — Offline QR Generator & Webpage Link/Email CSV Extractor: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/pipjbhcnlahcebkmcpchgceeabcfofjj) · [Pro Key](https://1236493566956.gumroad.com/l/ymlofx/LAUNCH50)
-6. **JsonLens** — Local JSON Tree Viewer, Diff & CSV/TypeScript/YAML Converter: ✅ [Install Free on Edge](https://microsoftedge.microsoft.com/addons/detail/fjbfmijgegdjbbebdkfkpilbjebhanke) · [Pro Key](https://1236493566956.gumroad.com/l/bsgokx/LAUNCH50)
-7. **PromptVault** — Local AI Prompt Library & `{{Variable}}` Injector
-8. **SnapNote** — 4-Color Webpage Highlighter & Obsidian Markdown Notes
-9. **ReadEase** — Distraction-Free Reader Mode & Clean Print/PDF (100% Free)
-10. **FocusGrid** — Offline Pomodoro Timer, Priorities & Quick Scratchpad (100% Free)
-
-🎁 **All-in-One Extensions Pro Bundle (50% off with `LAUNCH50`)**: https://1236493566956.gumroad.com/l/cfkfow/LAUNCH50

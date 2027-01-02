@@ -78,6 +78,32 @@
       outline-offset: -3px;
     }
   </style>
+  <script>
+  // Offline file:// & restricted-context safe clipboard fallback
+  (() => {
+    const execCopy = (text) => new Promise((resolve, reject) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = String(text ?? '');
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        ok ? resolve() : reject(new Error('Copy blocked'));
+      } catch (e) { reject(e); }
+    });
+    if (!navigator.clipboard) {
+      try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: execCopy }, configurable: true }); } catch (_e) {}
+    } else if (typeof navigator.clipboard.writeText === 'function' && !navigator.clipboard.__octSafe) {
+      const orig = navigator.clipboard.writeText.bind(navigator.clipboard);
+      const wrapped = (t) => orig(t).catch(() => execCopy(t));
+      wrapped.__octSafe = true;
+      try { navigator.clipboard.writeText = wrapped; } catch (_e) {}
+    }
+  })();
+  </script>
 </head>
 <body>
   <header>
@@ -120,7 +146,7 @@
     <section class="cta">
       <div>
         <h2>Own all privacy-first Edge &amp; Chrome developer extensions in one lifetime bundle</h2>
-        <p>ClipClean, ChatExport, AssetSnap, TabVault, QuickQR &amp; JsonLens — save 50% with one-time lifetime keys.</p>
+        <p>ClipClean, ChatExport, AssetSnap, TabVault, QuickQR, JsonLens, PromptVault &amp; SnapNote — save 62% with one-time lifetime keys.</p>
       </div>
       <a class="btn primary" href="https://1236493566956.gumroad.com/l/cfkfow/LAUNCH50" target="_blank" rel="noopener noreferrer">Get 6-in-1 Pro Bundle ($7.50)</a>
     </section>
