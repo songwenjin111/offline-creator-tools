@@ -7,7 +7,7 @@ PromptShield B2B AI DLP Sandbox: https://songwenjin111.github.io/offline-creator
 Sitemap: https://songwenjin111.github.io/offline-creator-tools/sitemap.xml
 
 ## Flagship B2B AI Security & Governance Suite
-- [PromptShield — Browser-Local AI Data Protection & Governance](https://songwenjin111.github.io/offline-creator-tools/promptshield/): Capture-phase RAM prompt & `.docx`/`.xlsx`/`.csv` attachment scrubber for 5–50 person agencies, dev shops, and MSPs across ChatGPT, Claude, Gemini, DeepSeek, Copilot & Perplexity, with SHA-256 hash-chained Governance Attestation PDFs and Workspace/Intune MDM policies ([Founding Team $49/mo Membership](https://1236493566956.gumroad.com/l/promptshield)).
+- [PromptShield — Browser-Local AI Data Protection & Governance (Live on Microsoft Edge Add-ons)](https://microsoftedge.microsoft.com/addons/detail/hlbcelnangnidifoccnbaonjfalnpife): Capture-phase RAM prompt & `.pdf`/`.docx`/`.xlsx`/`.csv` attachment scrubber for 5–50 person agencies, dev shops, and MSPs across ChatGPT, Claude, Gemini, DeepSeek, Copilot & Perplexity ([Live Sandbox](https://songwenjin111.github.io/offline-creator-tools/promptshield/) · [Founding Team $49/mo Membership](https://1236493566956.gumroad.com/l/promptshield)).
 
 ## Free Client-Side Browser Tools (22 Zero-Upload Utilities)
 - [SRT & VTT Subtitle Cleaner](https://songwenjin111.github.io/offline-creator-tools/tools/srt-to-text.html): Strip timestamps, sequence numbers, and duplicates into clean transcripts & Markdown.
